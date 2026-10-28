@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="de">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Sitzplan</title>
+        <link rel="stylesheet" href="./app.css" />
+    </head>
+    <body>
+        <header>
+            <h1>Sitzplan</h1>
+            <p>Wähle deinen Sitzplatz im Flugzeug</p>
+        </header>
+        <main>
+            <div class="seating-grid-wrapper">
+                <div class="aircraft-cabin">
+                    <div class="cockpit">Cockpit</div>
+                    <div
+                        class="seating-grid"
+                        aria-label="Sitzplan mit 3-3-Bestuhlung"
+                    >
+                        <!-- Sitzplätze werden hier dynamisch generiert -->
+                    </div>
+                </div>
+            </div>
+            <div class="reserve-booking-wrapper">
+                <form action="/booking" method="POST">
+                    <h2>Auswahl bestätigen</h2>
+                    <p>
+                        Ausgewählter Sitzplatz:
+                        <span class="selected-seat-summary"></span>
+                    </p>
+                    <input
+                        type="hidden"
+                        name="selectedSeat"
+                        class="selected-seat-input"
+                    />
+                    <div class="button-wrapper">
+                        <button type="reset" class="abort-btn">Abbrechen</button>
+                        <button type="submit" class="cta-btn">Weiter zur Buchung</button>
+                    </div>
+                </form>
+            </div>
+            <aside class="message-wrapper" role="status" aria-live="polite">
+                <ul class="message-list">
+                    <li class="message">Sitzplatz 12A wurde gerade vergeben!</li>
+                </ul>
+            </aside>
+        </main>
+        <script src="./main.js"></script>
+    </body>
+</html>
