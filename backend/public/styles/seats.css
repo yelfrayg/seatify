@@ -1,0 +1,86 @@
+.info-wrapper {
+    width: min(100% - 3rem, 72rem);
+    margin: 0 auto;
+    padding: 3rem 0 2rem;
+}
+
+.info-wrapper h2 {
+    color: black;
+}
+
+.seats-container {
+    width: min(100% - 3rem, 72rem);
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+.deck {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(2.75rem, 1fr)) minmax(1.25rem, 2rem) repeat(
+            3,
+            minmax(2.75rem, 1fr)
+        );
+    gap: 0.75rem;
+    max-width: 34rem;
+    margin: 0 auto;
+}
+
+.seat {
+    display: grid;
+    min-height: 3rem;
+    place-items: center;
+    border: 2px solid #000;
+    background: #fff;
+    color: #000;
+    font-weight: 700;
+}
+
+.seat {
+    cursor: pointer;
+}
+
+.seat.free:hover,
+.seat.reserved:hover,
+.seat.free:focus-visible,
+.seat.reserved:focus-visible {
+    background-color: yellowgreen;
+    color: white;
+}
+
+.seat.taken {
+    background: #777;
+    color: #fff;
+}
+
+.seat.reserved {
+    background: black;
+    color: #fff;
+}
+
+.aisle {
+    min-width: 1.5rem;
+}
+
+@media (max-width: 600px) {
+    .info-wrapper,
+    .seats-container {
+        width: min(100% - 2rem, 72rem);
+    }
+
+    .seats-container {
+        padding: 1rem;
+    }
+
+    .deck {
+        grid-template-columns: repeat(3, minmax(2.25rem, 1fr)) 1rem repeat(
+                3,
+                minmax(2.25rem, 1fr)
+            );
+        gap: 0.4rem;
+    }
+
+    .seat {
+        min-height: 2.5rem;
+        font-size: 0.8rem;
+    }
+}

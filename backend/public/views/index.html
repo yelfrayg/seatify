@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <link rel="stylesheet" href="/styles/app.css" />
+        <title>Flug aussuchen</title>
+    </head>
+    <body>
+        <header>
+            <div class="logo">the traveller</div>
+            <ul class="nav-links">
+                <li><a href="/flights">My tickets</a></li>
+                <li><a href="/account">Account</a></li>
+            </ul>
+        </header>
+        <main>
+            <div class="wrapper">
+                <h2>Your next adventure starts now</h2>
+                <article class="route-wrapper">
+                    <form class="route-form">
+                        <label for="origin">Origin:</label>
+                        <input
+                            type="text"
+                            id="origin"
+                            name="origin"
+                            value="Frankfurt (FRA)"
+                            disabled
+                        />
+                        <label for="destination">Destination:</label>
+                        <input
+                            type="text"
+                            id="destination"
+                            name="destination"
+                            value="Stockholm (ARN)"
+                            disabled
+                        />
+                        <label for="date">Date:</label>
+                        <input type="date" id="date" name="date" required/>
+                        <button type="submit">Search</button>
+                    </form>
+                </article>
+            </div>
+        </main>
+        <footer>
+            <ul>
+                <li><a href="#">Contact</a></li>
+                <li><a href="#">Impressum</a></li>
+                <li><a href="#">Datenschutz</a></li>
+            </ul>
+        </footer>
+        <script src="/scripts/main.js"></script>
+    </body>
+</html>
