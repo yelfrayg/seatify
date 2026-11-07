@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <link rel="stylesheet" href="/styles/app.css" />
+        <link rel="stylesheet" href="/styles/summary.css" />
+        <title>Buchung abschließen</title>
+    </head>
+    <body>
+        <header>
+            <div class="logo">the traveller</div>
+            <ul class="nav-links">
+                <li><a href="/account">Account</a></li>
+            </ul>
+        </header>
+        <main>
+            <div class="wrapper">
+                <aside class="info-wrapper">
+                    <h2>Summary</h2>
+                    <p>Review your booking details below.</p>
+                    <div class="summary-details">
+                        <p>
+                            <strong>Flight Number:</strong>
+                            <span id="flight-id"></span>
+                        </p>
+                        <p>
+                            <strong>Seat Number:</strong>
+                            <span id="seat-number"></span>
+                        </p>
+                    </div>
+                    <button id="confirm-booking">Confirm Booking</button>
+                </aside>
+
+                <section class="confirmation-container">
+                    <div id="confirmation-message" class="confirmation-message">
+                        <!-- Confirmation message will be displayed here -->
+                    </div>
+                </section>
+            </div>
+        </main>
+        <footer>
+            <ul>
+                <li><a href="#">Contact</a></li>
+                <li><a href="#">Impressum</a></li>
+                <li><a href="#">Datenschutz</a></li>
+            </ul>
+        </footer>
+        <script src="/scripts/summary.js"></script>
+    </body>
+</html>

@@ -1,44 +1,61 @@
-import { defineContract, now } from '@prisma/orm-postgres/contract-builder';
+import { defineContract, now } from "@prisma/orm-postgres/contract-builder";
 
-export const contract = defineContract({}, ({ field, model, rel, gen, type }) => {
-  const User = model('User', {
-    fields: {
-      id: field.column(type.String()).id().column('id'),
-      firstName: field.column(type.String()).column('first_name'),
-      lastName: field.column(type.String()).column('last_name'),
-      email: field.column(type.String()).unique(),
-      passwordHash: field.column(type.String()).column('password_hash'),
-    },
-  }).sql({ table: 'users' });
+export const contract = defineContract(
+    {},
+    ({ field, model, rel, gen, type }) => {
+        const User = model("User", {
+            fields: {
+                id: field.column(type.String()).id().column("id"),
+                firstName: field.column(type.String()).column("first_name"),
+                lastName: field.column(type.String()).column("last_name"),
+                email: field.column(type.String()).unique(),
+                passwordHash: field
+                    .column(type.String())
+                    .column("password_hash"),
+            },
+        }).sql({ table: "users" });
 
-  const Seat = model('Seat', {
-    fields: {
-      id: field.column(type.String()).id(),
-      flightId: field.column(type.String()).column('flight_id'),
-      seatNumber: field.column(type.String()).column('seat_number'),
-      status: field.column(type.String()).default('FREE'),
-      version: field.column(type.Int()).default(0),
-      userId: field.column(type.String()).optional().column('user_id'),
-    },
-  }).sql({ table: 'seats' });
+        const Seat = model("Seat", {
+            fields: {
+                id: field.column(type.String()).id(),
+                flightId: field.column(type.String()).column("flight_id"),
+                seatNumber: field.column(type.String()).column("seat_number"),
+                status: field.column(type.String()).default("FREE").column("status"),
+                version: field.column(type.Int()).default(0).column("version"),
+                userId: field
+                    .column(type.String())
+                    .optional()
+                    .column("user_id"),
+                reservedAt: field
+                    .column(type.DateTime()).optional().column("reserved_at"),
+            },
+        }).sql({ table: "seats" });
 
-  const IdempotentKey = model('IdempotentKey', {
-    fields: {
-      id: field.column(type.String()).id(),
-      key: field.column(type.String()).unique().column('key_value'),
-      createdAt: field.column(type.DateTime()).default(now()).column('created_at'),
-    },
-  }).sql({ table: 'idempotency_keys' });
+        const IdempotentKey = model("IdempotentKey", {
+            fields: {
+                id: field.column(type.String()).id(),
+                key: field.column(type.String()).unique().column("key_value"),
+                createdAt: field
+                    .column(type.DateTime())
+                    .default(now())
+                    .column("created_at"),
+            },
+        }).sql({ table: "idempotency_keys" });
 
-  return {
-    models: {
-      Seat: Seat.relations({
-        user: rel.belongsTo(User, { from: 'userId', to: 'id', optional: true }),
-      }),
-      User: User.relations({
-        seats: rel.hasMany(Seat, { by: 'userId' }),
-      }),
-      IdempotentKey,
+        return {
+            models: {
+                Seat: Seat.relations({
+                    user: rel.belongsTo(User, {
+                        from: "userId",
+                        to: "id",
+                        optional: true,
+                    }),
+                }),
+                User: User.relations({
+                    seats: rel.hasMany(Seat, { by: "userId" }),
+                }),
+                IdempotentKey,
+            },
+        };
     },
-  };
-});
+);

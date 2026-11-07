@@ -1,0 +1,90 @@
+.wrapper {
+    display: grid;
+    grid-template-columns: minmax(16rem, 24rem) minmax(0, 1fr);
+    align-items: stretch;
+    gap: 2rem;
+    width: min(100% - 3rem, 72rem);
+    margin: 0 auto;
+    background-image: none;
+}
+
+.info-wrapper,
+.confirmation-container {
+    margin: auto 0;
+    padding: 2rem;
+    border: 1px solid #d5d5d5;
+    background: #fff;
+}
+
+.info-wrapper h2 {
+    margin-bottom: 0.75rem;
+    color: #000;
+}
+
+.info-wrapper > p {
+    margin: 0 0 2rem;
+    color: #555;
+}
+
+.summary-details {
+    margin-bottom: 2rem;
+    padding: 1rem;
+    border-left: 4px solid #000;
+    background: #f7f7f7;
+}
+
+.summary-details p {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    margin: 0;
+}
+
+.summary-details p + p {
+    margin-top: 1rem;
+}
+
+.summary-details strong {
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.summary-details span {
+    font-size: 1.1rem;
+}
+
+#confirm-booking {
+    width: 100%;
+}
+
+.confirmation-container {
+    display: grid;
+    min-height: 16rem;
+    place-items: center;
+    background: #f7f7f7;
+    text-align: center;
+}
+
+.confirmation-message {
+    max-width: 24rem;
+    color: #555;
+    line-height: 1.6;
+}
+
+@media (max-width: 700px) {
+    .wrapper {
+        display: block;
+        width: min(100% - 2rem, 40rem);
+    }
+
+    .info-wrapper,
+    .confirmation-container {
+        margin: 0 0 1rem;
+        padding: 1.5rem;
+    }
+
+    .confirmation-container {
+        min-height: 10rem;
+    }
+}

@@ -1,6 +1,14 @@
-.info-wrapper {
+.wrapper {
+    display: grid;
+    grid-template-columns: minmax(12rem, 18rem) minmax(0, 1fr);
+    align-items: start;
+    gap: 3rem;
     width: min(100% - 3rem, 72rem);
     margin: 0 auto;
+    background-image: none;
+}
+
+.info-wrapper {
     padding: 3rem 0 2rem;
 }
 
@@ -9,8 +17,6 @@
 }
 
 .seats-container {
-    width: min(100% - 3rem, 72rem);
-    margin: 0 auto;
     padding: 2rem;
 }
 
@@ -39,17 +45,19 @@
     cursor: pointer;
 }
 
-.seat.free:hover,
-.seat.reserved:hover,
-.seat.free:focus-visible,
-.seat.reserved:focus-visible {
-    background-color: yellowgreen;
+.seat.free:hover {
+    background-color: rgb(0, 26, 128);
     color: white;
 }
 
 .seat.taken {
     background: #777;
     color: #fff;
+}
+
+.seat.selected {
+    background-color: rgb(0, 26, 128);
+    color: white;
 }
 
 .seat.reserved {
@@ -61,10 +69,74 @@
     min-width: 1.5rem;
 }
 
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-top: 2rem;
+    padding: 1rem;
+    border: 1px solid #d5d5d5;
+    border-radius: 0.5rem;
+    background: #f7f7f7;
+}
+
+.legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #000;
+    font-size: 0.9rem;
+}
+
+.legend-item .seat {
+    width: 1.5rem;
+    min-height: 1.5rem;
+    border-width: 1px;
+    cursor: default;
+    pointer-events: none;
+}
+
+.warnings-wrapper {
+    position: fixed;
+    bottom: 10vh;
+    right: 10vw;
+}
+
+.warnings-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.warning-message {
+    background-color: white;
+    color: black;
+    padding: 0.5rem 1rem;
+    border: 3px solid red;
+    border-left-width: 10px;
+    font-size: 1.2rem;
+    cursor: pointer;
+    opacity: 0;
+    transform: translateX(20px);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.warning-message.show {
+    opacity: 1;
+    transform: translateX(0);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
 @media (max-width: 600px) {
-    .info-wrapper,
-    .seats-container {
+    .wrapper {
+        display: block;
         width: min(100% - 2rem, 72rem);
+    }
+
+    .info-wrapper {
+        padding: 2rem 0 0;
     }
 
     .seats-container {

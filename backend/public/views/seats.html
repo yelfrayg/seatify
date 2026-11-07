@@ -15,15 +15,43 @@
             </ul>
         </header>
         <main>
-            <div class="info-wrapper">
-                <h2>Seat Selection</h2>
-            </div>
+            <div class="wrapper">
+                <aside class="info-wrapper">
+                    <h2>Seat Selection</h2>
+                    <p>Select a seat from the available options below.</p>
+                    <div class="legend">
+                        <div class="legend-item">
+                            <div class="seat free"></div>
+                            <span>Available</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="seat reserved"></div>
+                            <span>Reserved</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="seat taken"></div>
+                            <span>Occupied</span>
+                        </div>
+                    </div>
 
-            <section class="seats-container">
-                <div id="deck" class="deck">
-                    <!-- Seats will be dynamically inserted here -->
-                </div>
-            </section>
+                    <div class="summary legend">
+                        <h3>Selected Seat</h3>
+                        <p id="selected-seat">No seat selected</p>
+                        <button id="select-seat" disabled>Go to summary</button>
+                    </div>
+                </aside>
+
+                <section class="seats-container">
+                    <div id="deck" class="deck">
+                        <!-- Seats will be dynamically inserted here -->
+                    </div>
+                </section>
+            </div>
+            <aside class="warnings-wrapper">
+                <ul class="warnings-list">
+                    <!-- Hier Fehlermedlungen -->
+                </ul>
+            </aside>
         </main>
         <footer>
             <ul>

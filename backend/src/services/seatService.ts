@@ -5,12 +5,13 @@ import { db } from "../prisma/db";
 
 dotenv.config();
 
-
 export async function getSeatsService(
     flightId: string,
 ): Promise<ServiceResponse<any[]>> {
     try {
-        const seats = await db.orm.public.Seat.where({ flightId: flightId }).all();
+        const seats = await db.orm.public.Seat.where({
+            flightId: flightId,
+        }).all();
         return {
             success: true,
             data: seats,
@@ -27,31 +28,31 @@ export async function getSeatsService(
 
 export async function reserveSeatService(
     flightId: string,
-    seatId: string,
-    action: string,
+    seatNumber: string,
     currentVersion: number,
 ): Promise<ServiceResponse<any>> {
     try {
-        let newStatus;
+        // Es soll nur der Sitz geupdatet werden, wenn die currentVersion mit der Version in der Datenbank übereinstimmt. Dies verhindert, dass ein Sitz von zwei Benutzern gleichzeitig reserviert wird.
+        const seat = await db.orm.public.Seat.where({
+            flightId: flightId,
+            seatNumber: seatNumber,
+            status: "FREE" as SeatStatus,
+            version: currentVersion, // Überprüfen der Version
+        }).update({
+            status: "RESERVED" as SeatStatus,
+            version: currentVersion + 1, // Version erhöhen
+        });
 
-        if (action === "reserve") {
-            newStatus = "RESERVED";
-        } else if (action === "cancel") {
-            newStatus = "FREE";
-        } else if (action === "take") {
-            newStatus = "TAKEN";
+        if (!seat || seat.version !== currentVersion + 1) {
+            return {
+                success: false,
+                error: `Seat ${seatNumber} has already been reserved by another user.`,
+            };
         }
 
-        // Reihenfolge muss exakt zu den Platzhaltern $1, $2, $3, $4 passen
-        const values = [newStatus, flightId, seatId, currentVersion];
-        console.log("Values:", values);
-        console.log("Query:", query);
-        // const result = await pool.query(query, values);
-        
         return {
             success: true,
-            data: null,
-            error: null,
+            data: seat,
         };
     } catch (error) {
         return {
@@ -61,7 +62,66 @@ export async function reserveSeatService(
     }
 }
 
-module.exports = {
-    getSeatsService,
-    reserveSeatService,
-};
+export async function getSeatByIdService(
+    flightId: string,
+    seatNumber: string,
+): Promise<ServiceResponse<any>> {
+    try {
+        const seat = await db.orm.public.Seat.where({
+            flightId: flightId,
+            seatNumber: seatNumber,
+        }).first();
+        if (!seat) {
+            return {
+                success: false,
+                error: "Seat not found",
+            };
+        }
+        return {
+            success: true,
+            data: seat,
+            error: null,
+        };
+    } catch (error) {
+        return {
+            success: false,
+            error: "Error fetching seat by ID",
+        };
+    }
+}
+
+export async function bookSeatService(flightId: string, seatNumber: string): Promise<ServiceResponse<any>> {
+    try {
+        console.log(`Booking seat ${seatNumber} for flight ${flightId}`);
+        const seat = await db.orm.public.Seat.where({
+            flightId: flightId,
+            seatNumber: seatNumber,
+        })
+        .update({
+            status: "TAKEN" as SeatStatus,
+        });
+        if (!seat) {
+            return {
+                success: false,
+                error: "Seat not found",
+            };
+        }
+        return {
+            success: true,
+            data: seat,
+        };
+    }
+    catch(error) {
+        return {
+            success: false,
+            error: "Error buying seat.",
+        }
+    }
+}
+
+// module.exports = {
+//     getSeatsService,
+//     reserveSeatService,
+//     getSeatByIdService,
+//     bookSeatService,
+// };

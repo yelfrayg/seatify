@@ -81,6 +81,16 @@
                   "kind": "scalar"
                 }
               },
+              "reservedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
               "seatNumber": {
                 "nullable": false,
                 "type": {
@@ -135,6 +145,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "reservedAt": {
+                  "column": "reserved_at"
                 },
                 "seatNumber": {
                   "column": "seat_number"
@@ -291,6 +304,14 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
+                "reserved_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
                 "seat_number": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -378,7 +399,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "1546311adc6859db70803ed1a92e04a6a6328dedc6ae12936c404ff4e2a81040"
+    "storageHash": "32236d1eac6fc05989b068e25ea126e24429132d6af23dedc978754609c8699b"
   },
   "capabilities": {
     "postgres": {

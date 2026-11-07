@@ -23,7 +23,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'1546311adc6859db70803ed1a92e04a6a6328dedc6ae12936c404ff4e2a81040'>;
+  StorageHashBase<'32236d1eac6fc05989b068e25ea126e24429132d6af23dedc978754609c8699b'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
@@ -317,6 +317,7 @@ export namespace Models {
   export type public_Seat = {
     flightId: FieldOutputTypes['public']['Seat']['flightId'];
     id: FieldOutputTypes['public']['Seat']['id'];
+    reservedAt: FieldOutputTypes['public']['Seat']['reservedAt'];
     seatNumber: FieldOutputTypes['public']['Seat']['seatNumber'];
     status: FieldOutputTypes['public']['Seat']['status'];
     userId: FieldOutputTypes['public']['Seat']['userId'];
@@ -401,6 +402,13 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly reserved_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
                   readonly many: false;
                 };
                 readonly seat_number: {
@@ -541,6 +549,14 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly reservedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
               readonly seatNumber: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -575,6 +591,7 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly flightId: { readonly column: 'flight_id' };
                 readonly id: { readonly column: 'id' };
+                readonly reservedAt: { readonly column: 'reserved_at' };
                 readonly seatNumber: { readonly column: 'seat_number' };
                 readonly status: { readonly column: 'status' };
                 readonly userId: { readonly column: 'user_id' };

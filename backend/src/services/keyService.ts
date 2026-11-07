@@ -1,25 +1,44 @@
-import { Pool } from "pg";
 import dotenv from "dotenv";
-import { ServiceResponse, SeatStatus } from "../../types";
+import { ServiceResponse } from "../../types";
+import { db } from "../prisma/db";
+import { v4 as uuidv4 } from "uuid";
 
 dotenv.config();
 
-const pool = new Pool({
-    user: process.env.DB_USER,
-    host: process.env.DB_HOST,
-    database: process.env.DB_NAME,
-    password: process.env.DB_PASSWORD,
-    port: Number(process.env.DB_PORT),
-});
-
 export async function checkKeyExists(key: string): Promise<boolean> {
     try {
-        const query = "SELECT COUNT(*) FROM idempotency_keys WHERE key_value = $1;";
-        const values = [key];
-        const result = await pool.query(query, values);
-        return parseInt(result.rows[0].count, 10) == 1;
+        // 10 Sekunden alter Zeitstempel
+        const tenSecondsAgo = new Date(Date.now() - 10000);
+        const result = await db.orm.public.IdempotentKey
+                        .where(k => k.key.eq(key))
+                        .where(k => k.createdAt.gte(tenSecondsAgo))
+                        .first();
+
+        return !!result;
     } catch (error) {
         console.error("Error checking key existence:", error);
         return false;
+    }
+}
+
+export async function saveKey(key: string): Promise<ServiceResponse<any>> {
+    try {
+        const newKey = await db.orm.public.IdempotentKey.create({
+                id: uuidv4(),
+                key: key,
+                createdAt: new Date(),
+        });
+        return {
+            success: true,
+            data: newKey,
+            error: null,
+        };
+    } catch (error) {
+        console.error("Error saving key:", error);
+        return {
+            success: false,
+            data: null,
+            error: "Error saving key",
+        };
     }
 }

@@ -147,3 +147,10 @@ vite.config.ts.timestamp-*
 
 # Turbo Repo
 .turbo
+
+.agents
+.claude
+.cursor
+.devin
+
+.package-lock.json
