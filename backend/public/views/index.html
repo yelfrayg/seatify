@@ -11,8 +11,70 @@
             <div class="logo">the traveller</div>
             <ul class="nav-links">
                 <li><a href="/flights">My tickets</a></li>
-                <li><a href="/account">Account</a></li>
+                <li>
+                    <button id="account-btn" popovertarget="account-popup">
+                        Account
+                    </button>
+                </li>
             </ul>
+            <dialog class="account-popup" id="account-popup" popover>
+                <form id="login" method="post">
+                    <h3>Login</h3>
+                    <input
+                        type="text"
+                        name="email"
+                        placeholder="E-Mail"
+                        id="login-email"
+                        required
+                    />
+                    <input
+                        type="password"
+                        name="password"
+                        placeholder="Password"
+                        id="login-password"
+                        required
+                    />
+                    <button type="submit">Login</button>
+                    <button type="button" id="switch-to-register" class="switch">Register</button>
+                </form>
+                <form id="register" method="post">
+                    <h3>Register</h3>
+                    <input
+                        type="text"
+                        name="firstName"
+                        placeholder="First name"
+                        id="register-firstname"
+                        required
+                    />
+                    <input
+                        type="text"
+                        name="lastName"
+                        placeholder="Last name"
+                        id="register-lastname"
+                        required
+                    />
+                    <input
+                        type="email"
+                        name="email"
+                        placeholder="E-Mail"
+                        id="register-email"
+                        required
+                    />
+                    <input
+                        type="password"
+                        name="password"
+                        placeholder="Password"
+                        id="register-password"
+                        required
+                    />
+                    <button type="submit">Register</button>
+                    <button type="button" id="switch-to-login" class="switch">Login</button>
+                </form>
+                <form id="logout" style="display: none" method="post">
+                    <p>Signed in as <span id="user-name"></span></p>
+                    <button type="submit">Logout</button>
+                </form>
+            </dialog>
         </header>
         <main>
             <div class="wrapper">
@@ -36,7 +98,7 @@
                             disabled
                         />
                         <label for="date">Date:</label>
-                        <input type="date" id="date" name="date" required/>
+                        <input type="date" id="date" name="date" required />
                         <button type="submit">Search</button>
                     </form>
                 </article>
