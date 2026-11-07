@@ -27,6 +27,7 @@ export async function getSeatsService(
 }
 
 export async function reserveSeatService(
+    userId: string,
     flightId: string,
     seatNumber: string,
     currentVersion: number,
@@ -36,10 +37,12 @@ export async function reserveSeatService(
         const seat = await db.orm.public.Seat.where({
             flightId: flightId,
             seatNumber: seatNumber,
+            userId: null, // Nur freie Sitze können reserviert werden
             status: "FREE" as SeatStatus,
             version: currentVersion, // Überprüfen der Version
         }).update({
             status: "RESERVED" as SeatStatus,
+            userId: userId,
             version: currentVersion + 1, // Version erhöhen
         });
 

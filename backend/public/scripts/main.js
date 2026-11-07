@@ -121,7 +121,7 @@ function handleLogout(event) {
     document.getElementById("register").style.display = "none";
 }
 
-document.addEventListener("DOMContentLoaded", async event => {
+document.addEventListener("DOMContentLoaded", async _ => {
     const registerForm = document.getElementById("register");
     registerForm.addEventListener("submit", handleRegister);
 
