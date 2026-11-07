@@ -82,6 +82,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                     headers: {
                         'Content-Type': 'application/json',
                         'Idempotency-Key': idempotencyKey,
+                        'User-Id': localStorage.getItem('userId') || '',
                     },
                 })
                 const data = await response.json();

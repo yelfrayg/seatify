@@ -20,6 +20,7 @@ if(selectedFlightId && selectedSeatNumber) {
             headers: {
                 'Content-Type': 'application/json',
                 'Idempotency-Key': localStorage.getItem('idempotencyKey') || '',
+                'User-Id': localStorage.getItem('userId') || ''
             },
         });
         const data = await response.json();

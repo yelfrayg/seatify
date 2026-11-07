@@ -9,9 +9,12 @@ export async function getSeatsService(
     flightId: string,
 ): Promise<ServiceResponse<any[]>> {
     try {
+        // Alle Sitzplätze, aber ohne die userId, um die Privatsphäre der Benutzer zu schützen
         const seats = await db.orm.public.Seat.where({
             flightId: flightId,
-        }).all();
+        })
+        .select("id", "flightId", "seatNumber", "status", "version")
+        .all();
         return {
             success: true,
             data: seats,
@@ -37,13 +40,14 @@ export async function reserveSeatService(
         const seat = await db.orm.public.Seat.where({
             flightId: flightId,
             seatNumber: seatNumber,
-            userId: null, // Nur freie Sitze können reserviert werden
+            userId: userId, // Nur freie Sitze können reserviert werden
             status: "FREE" as SeatStatus,
             version: currentVersion, // Überprüfen der Version
         }).update({
             status: "RESERVED" as SeatStatus,
             userId: userId,
-            version: currentVersion + 1, // Version erhöhen
+            version: currentVersion + 1,
+            reservedAt: new Date(),
         });
 
         if (!seat || seat.version !== currentVersion + 1) {
@@ -93,10 +97,16 @@ export async function getSeatByIdService(
     }
 }
 
-export async function bookSeatService(flightId: string, seatNumber: string): Promise<ServiceResponse<any>> {
+export async function bookSeatService(
+    userId: string,
+    flightId: string, 
+    seatNumber: string
+): Promise<ServiceResponse<any>> {
     try {
         console.log(`Booking seat ${seatNumber} for flight ${flightId}`);
         const seat = await db.orm.public.Seat.where({
+            userId: userId, // Only seats reserved by the user can be booked
+            status: "RESERVED" as SeatStatus, // Only reserved seats can be booked
             flightId: flightId,
             seatNumber: seatNumber,
         })

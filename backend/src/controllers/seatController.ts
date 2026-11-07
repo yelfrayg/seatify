@@ -49,8 +49,13 @@ export const reserveSeat = async (req: Request, res: Response) => {
 
 export const bookSeat = async (req: Request, res: Response) => {
     try {
+        const userId = req.header("User-Id"); // Assuming userId is sent in the request body
+        if (!userId) {
+            return res.status(400).json({ error: "Login required in to reserve a seat." });
+        }
         const { flightId, seatId } = req.params;
         const booking = await bookSeatService(
+            userId as string,
             flightId as string,
             seatId as string,
         );
