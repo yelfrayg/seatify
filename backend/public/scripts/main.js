@@ -1,5 +1,9 @@
 function handleDate() {
     const dateInput = document.getElementById("date");
+    if (!dateInput) {
+        return;
+    }
+
     const today = new Date();
     dateInput.valueAsDate = today;
 }
@@ -15,6 +19,7 @@ function handleRouteFormSubmit(event) {
 }
 
 function switchToRegister() {
+    console.log("Switching to register form");
     const loginForm = document.getElementById("login");
     const registerForm = document.getElementById("register");
     loginForm.style.display = "none";
@@ -141,8 +146,10 @@ document.addEventListener("DOMContentLoaded", async event => {
     switchToLoginButton.addEventListener("click", switchToLogin);
 
     const submitButton = document.querySelector(".route-form button[type='submit']");
-    submitButton.addEventListener("click", event => {
-        event.preventDefault();
-        handleRouteFormSubmit(event)
-    })
+    if (submitButton) {
+        submitButton.addEventListener("click", event => {
+            event.preventDefault();
+            handleRouteFormSubmit(event)
+        });
+    }
 })
