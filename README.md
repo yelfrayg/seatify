@@ -98,6 +98,8 @@ Express route
    |
    v
 Idempotency middleware
+   |
+   | not logged in -> 403
    | duplicate -> 409
    v
 Controller
@@ -109,7 +111,7 @@ Seat service
 PostgreSQL
 ```
 
-## API examples
+## API endpoints (examples)
 
 ### Register
 
@@ -150,7 +152,7 @@ GET /api/seats/LH400
 ### Reserve a seat
 
 ```http
-PUT /api/seats/reserve/LH400/1A
+PUT /api/seats/reserve/LH400/12C
 Idempotency-Key: <unique-request-id>
 User-Id: <logged-in-user-id>
 ```
@@ -158,7 +160,7 @@ User-Id: <logged-in-user-id>
 ### Complete a booking
 
 ```http
-PUT /api/seats/book/LH400/1A
+PUT /api/seats/book/LH400/12C
 Idempotency-Key: <unique-request-id>
 User-Id: <logged-in-user-id>
 ```
@@ -204,7 +206,7 @@ backend/
 ├── public/                 # Frontend pages, styles and browser scripts
 ├── src/
 │   ├── controllers/        # HTTP handlers
-│   ├── middleware/         # Idempotency middleware
+│   ├── middleware/         
 │   ├── prisma/             # PostgreSQL ORM contract and client
 │   ├── routes/             # API and view routes
 │   ├── services/           # Booking, seat, user and key logic

@@ -1,3 +1,24 @@
+main {
+    display: block;
+    padding-top: 3rem;
+}
+
+.info-wrapper {
+    width: min(100%, 1120px);
+    margin: 0 auto 2.5rem;
+}
+
+.info-wrapper h1 {
+    margin: 0;
+    color: #000;
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 400;
+    letter-spacing: -0.04em;
+    text-transform: uppercase;
+}
+
+
+
 .wrapper {
     display: grid;
     grid-template-columns: minmax(12rem, 18rem) minmax(0, 1fr);
@@ -6,10 +27,11 @@
     width: min(100% - 3rem, 72rem);
     margin: 0 auto;
     background-image: none;
+    padding: 2rem;
 }
 
 .info-wrapper {
-    padding: 3rem 0 2rem;
+    padding: 0;
 }
 
 .info-wrapper h2 {
@@ -35,7 +57,9 @@
     display: grid;
     min-height: 3rem;
     place-items: center;
-    border: 2px solid #000;
+    border: 1px solid #000;
+    border-top-left-radius: 1rem;
+    border-top-right-radius: 1rem;
     background: #fff;
     color: #000;
     font-weight: 700;
@@ -51,7 +75,7 @@
 }
 
 .seat.taken {
-    background: #777;
+    background: black;
     color: #fff;
 }
 
@@ -61,7 +85,7 @@
 }
 
 .seat.reserved {
-    background: black;
+    background: #777;
     color: #fff;
 }
 
@@ -75,7 +99,7 @@
     flex-direction: column;
     align-items: flex-start;
     gap: 1rem;
-    margin-top: 2rem;
+    margin-top: 1rem;
     padding: 1rem;
     border: 1px solid #d5d5d5;
     border-radius: 0.5rem;

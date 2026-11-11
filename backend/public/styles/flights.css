@@ -1,68 +1,230 @@
-.info-wrapper {
-    display: flex;
-    flex-direction: column;
+main {
+    display: block;
+    padding-top: 3rem;
+}
 
-    h2 {
-        font-size: 1.5rem;
-        margin-bottom: 0.5rem;
-    }
+.info-wrapper {
+    width: min(100%, 1120px);
+    margin: 0 auto 2.5rem;
+}
+
+.info-wrapper h1 {
+    margin: 0;
+    color: #000;
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 400;
+    letter-spacing: -0.04em;
+    text-transform: uppercase;
 }
 
 .flight-list {
-    width: 100%;
-    list-style: none;
+    display: flex;
+    flex-direction: column;
+    width: min(100%, 1120px);
+    margin: 0 auto;
     padding: 0;
+    list-style: none;
+}
+
+.single-flight {
+    width: 100%;
+}
+
+.single-flight a {
+    display: grid;
+    grid-template-columns: minmax(420px, 1.6fr) repeat(3, 1fr);
+    min-height: 182px;
+    color: #000;
+    text-decoration: none;
+}
+
+/* Reset: Fett/Großschreibung aus app.css nicht in die Karte übernehmen */
+.single-flight a * {
+    font-weight: 400;
+    text-transform: none;
+}
+
+/* ---------- Linke Box: Flug + Route ---------- */
+
+.flight-info-wrapper {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 1.25rem 1rem;
+    border: 1px solid #222;
+    background: #fff;
+
+    &:hover {
+        background: #e0e0e0;
+    }
+}
+
+.flight-number {
+    margin-bottom: 1.75rem;
+    font-size: 0.75rem;
+    text-align: center;
+}
+
+/*
+ * Route als 3x3-Grid:
+ *   Zeile 1: Stadt         |        | Stadt
+ *   Zeile 2: Code ····· gepunktete Linie ····· Code
+ *   Zeile 3:          Dauer (mittig)
+ * .airport und .route-details lösen sich auf (display: contents),
+ * damit ihre Kinder direkt im Grid platziert werden können.
+ */
+.route {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    column-gap: 0.7rem;
+    row-gap: 0.45rem;
+}
+
+.airport,
+.route-details {
+    display: contents;
+}
+
+.airport:not(.airport-arrival) > * {
+    grid-column: 1;
+    justify-self: start;
+}
+
+.airport-arrival > * {
+    grid-column: 3;
+    justify-self: end;
+}
+
+.single-flight .city {
+    grid-row: 1;
+    font-size: clamp(1.1rem, 1.7vw, 1.35rem);
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.code {
+    grid-row: 2;
+    position: relative;
+    z-index: 1;
+    font-size: 0.7rem;
+}
+
+.airport:not(.airport-arrival) .code {
+    padding-right: 0.5rem;
+}
+
+.airport-arrival .code {
+    padding-left: 0.5rem;
+}
+
+.route-line {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    align-self: center;
+    width: 100%;
+    height: 0;
+    border-top: 2px dotted #777;
+    display: none;
+}
+
+.route-details > .flight-times,
+.route-details > .flight-duration {
+    grid-column: 1 / -1;
+    justify-self: center;
+    font-size: 0.9rem;
+    white-space: nowrap;
+}
+
+.route-details > .flight-times {
+    grid-row: 3;
+}
+
+.route-details > .flight-duration {
+    grid-row: 4;
+}
+
+/* ---------- Preisspalten ---------- */
+
+.fare {
+    position: relative;
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    gap: 1rem;
+    gap: 0.25rem;
+    padding: 1rem;
+    border-right: 1px solid #999;
+    text-align: center;
 
-    .single-flight {
-        width: 50%;
-        margin-bottom: 1rem;
-        padding: 1rem;
-        border-left: 1px solid black;
-        transition: background-color 0.3s;
+    &:hover {
+        background: rgb(42, 42, 42);
+        color: white;
+    }
+}
 
-        a {
-            display: flex;
-            text-decoration: none;
-            flex-direction: row;
-            justify-content: space-between;
+.fare:last-child {
+    border-right: 0;
+}
 
-            .flight-info-wrapper {
-                display: flex;
-                justify-content: center;
-                align-items: center;
-                gap: 2rem;
+/* Klasse oben fixiert, Preis + Hinweis bleiben mittig */
+.fare-class {
+    position: absolute;
+    top: 1rem;
+    left: 0;
+    right: 0;
+    color: #555;
+    font-size: 0.75rem;
+}
 
-                .startTime,
-                .flightInfo,
-                .endTime {
-                    display: flex;
-                    flex-direction: column;
-                    align-items: center;
-                    gap: 0.5rem;
+.single-flight .fare strong {
+    font-size: clamp(1.25rem, 2.1vw, 1.55rem);
+    font-weight: 500;
+    white-space: nowrap;
+}
 
-                    .top {
-                        font-weight: bold;
-                    }
+.fare-note {
+    color: #555;
+    font-size: 0.95rem;
+}
 
-                    .bottom {
-                        font-size: 0.9rem;
-                        color: #555;
-                    }
-                }
-            }
+/* ---------- Responsive ---------- */
 
-            .select {
-                height: 100%;
-                aspect-ratio: 1/1;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-            }
-        }
+@media (max-width: 800px) {
+    main {
+        padding: 2rem 1rem 3rem;
+    }
+
+    .single-flight a {
+        grid-template-columns: 1fr;
+    }
+
+    .flight-info-wrapper {
+        min-height: 180px;
+    }
+
+    .fare {
+        min-height: 130px;
+        border-right: 0;
+        border-bottom: 1px solid #999;
+    }
+
+    .fare:last-child {
+        border-bottom: 0;
+    }
+
+    .fare-class {
+        position: static;
+        margin-bottom: 0.75rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .route {
+        column-gap: 0.4rem;
+    }
+
+    .single-flight .city {
+        font-size: 1rem;
     }
 }

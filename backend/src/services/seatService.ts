@@ -37,10 +37,11 @@ export async function reserveSeatService(
 ): Promise<ServiceResponse<any>> {
     try {
         // Es soll nur der Sitz geupdatet werden, wenn die currentVersion mit der Version in der Datenbank übereinstimmt. Dies verhindert, dass ein Sitz von zwei Benutzern gleichzeitig reserviert wird.
+        console.log(`Reserving seat ${seatNumber} for flight ${flightId} by user ${userId} with current version ${currentVersion}`);
         const seat = await db.orm.public.Seat.where({
             flightId: flightId,
             seatNumber: seatNumber,
-            userId: userId, // Nur freie Sitze können reserviert werden
+            userId: null, // Nur freie Sitze können reserviert werden
             status: "FREE" as SeatStatus,
             version: currentVersion, // Überprüfen der Version
         }).update({
