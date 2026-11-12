@@ -21,9 +21,6 @@ function getFlightIdFromUrl() {
     return pathSegments[flightIdIndex];
 }
 
-function toggleSummaryButton() {
-}
-
 document.addEventListener("DOMContentLoaded", async () => {
     const flightId = getFlightIdFromUrl();
     const seatsData = await fetchSeats(flightId);
@@ -51,6 +48,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
 
         seatElement.textContent = seat.seatNumber;
+        seatElement.setAttribute('data-seat-status', seat.status);
         seatElement.setAttribute('data-seat-id', seat.id);
         seatElement.setAttribute('data-seat-number', seat.seatNumber);
 
@@ -77,6 +75,9 @@ document.addEventListener("DOMContentLoaded", async () => {
                 const idempotencyKey = crypto.randomUUID();
 
                 console.log(`Reserving seat ${seat.seatNumber} for flight ${flightId}`);
+                console.log(`Seat status: ${seatElement.getAttribute('data-seat-status')}`);
+
+                console.log(`Seat ${seat.seatNumber} is free, proceeding with reservation.`);
                 const response = await fetch(`/api/seats/reserve/${flightId}/${seat.seatNumber}`, {
                     method: 'PUT',
                     headers: {
@@ -98,6 +99,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                     sessionStorage.setItem('selectedSeat', seat.seatNumber);
                     sessionStorage.setItem('selectedFlightId', flightId);
                     window.location.href = `/summary/${flightId}/${seat.id}`;
+                    return
                 } else {
                     warningsList.innerHTML = '';
                     const warningMessage = document.createElement('li');
@@ -114,6 +116,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                     summaryButton.disabled = false;
                     summaryButton.innerHTML = 'Reserve seat';
                 }
+
             })
         })
 

@@ -46,6 +46,13 @@
                   "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
+              },
+              "response": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/json@1",
+                  "kind": "scalar"
+                }
               }
             },
             "relations": {},
@@ -59,6 +66,9 @@
                 },
                 "key": {
                   "column": "key_value"
+                },
+                "response": {
+                  "column": "response"
                 }
               },
               "namespaceId": "public",
@@ -275,6 +285,11 @@
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
+                },
+                "response": {
+                  "codecId": "pg/json@1",
+                  "dataType": "pg/json",
+                  "nullable": false
                 }
               },
               "foreignKeys": [],
@@ -399,7 +414,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "32236d1eac6fc05989b068e25ea126e24429132d6af23dedc978754609c8699b"
+    "storageHash": "4e69990cd337402e90732f05ae828d977085461c90a404f153ba16de914de44e"
   },
   "capabilities": {
     "postgres": {

@@ -57,7 +57,6 @@ export async function reserveSeatService(
                 error: `Seat ${seatNumber} has already been reserved by another user.`,
             };
         }
-
         return {
             success: true,
             data: seat,

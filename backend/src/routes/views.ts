@@ -23,5 +23,9 @@ router.get('/summary/:flightId/:seatId', (req, res) => {
     res.sendFile('summary.html', { root: PATH_TO_PUBLIC });
 });
 
+router.get('/bookings', (req, res) => {
+    res.sendFile('user-bookings.html', { root: PATH_TO_PUBLIC });
+});
+
 
 export default router

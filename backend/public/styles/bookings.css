@@ -1,0 +1,291 @@
+main {
+    display: block;
+    padding-top: 3rem;
+}
+
+.info-wrapper {
+    width: min(100%, 1120px);
+    margin: 0 auto 2.5rem;
+}
+
+.info-wrapper h1 {
+    margin: 0;
+    color: #000;
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 400;
+    letter-spacing: -0.04em;
+    text-transform: uppercase;
+}
+
+.bookings-overview {
+    width: min(100% - 3rem, 1120px);
+    margin: 0 auto;
+    padding-bottom: 4rem;
+}
+
+.bookings-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 2rem;
+    margin-bottom: 2rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid #000;
+}
+
+.section-kicker,
+.booking-count,
+.booking-status,
+.booking-reference,
+.booking-detail span {
+    color: #666;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.bookings-heading h2 {
+    margin: 0.5rem 0 0;
+    color: #000;
+    font-size: clamp(1.5rem, 3vw, 2.25rem);
+    font-weight: 400;
+    letter-spacing: -0.04em;
+    text-transform: uppercase;
+}
+
+.booking-count {
+    color: #000;
+    white-space: nowrap;
+}
+
+.bookings-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr));
+    align-items: start;
+    gap: 1.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.booking-card {
+    border: 1px solid #000;
+    background: #fff;
+}
+
+.booking-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid #000;
+    background: #f5f5f5;
+}
+
+.booking-status {
+    color: #000;
+}
+
+.booking-route {
+    display: grid;
+    grid-template-columns: 1fr minmax(8rem, 1.5fr) 1fr;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 2rem 1.5rem;
+}
+
+.booking-airport {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.booking-airport-arrival {
+    text-align: right;
+}
+
+.booking-airport strong {
+    color: #000;
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 400;
+    letter-spacing: -0.06em;
+}
+
+.booking-airport > span:last-child {
+    color: #555;
+    font-size: 0.85rem;
+}
+
+.booking-time {
+    color: #555;
+    font-size: 0.8rem;
+}
+
+.booking-line {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    color: #555;
+    font-size: 0.75rem;
+}
+
+.booking-line i {
+    position: relative;
+    width: 100%;
+    border-top: 1px solid #000;
+}
+
+.booking-line i::after {
+    position: absolute;
+    top: -0.3rem;
+    right: 0;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-top: 1px solid #000;
+    border-right: 1px solid #000;
+    content: "";
+    transform: rotate(45deg);
+}
+
+.booking-card-footer {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-top: 1px solid #000;
+}
+
+.booking-detail {
+    display: flex;
+    min-height: 5rem;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.5rem;
+    border-right: 1px solid #000;
+    border-bottom: 1px solid #000;
+}
+
+.booking-card-qrcode {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.5rem;
+    cursor: pointer;
+
+    &:hover {
+        text-decoration: underline;
+    }
+}
+
+.qrcode-wrapper {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    width: 100%;
+    height: 0;
+    overflow: hidden;
+    transition: height 0.3s ease-in-out;
+
+    .qrcode-field {
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        width: 50vh;
+        padding-bottom: 2rem;
+    }
+}
+
+.qrcode-wrapper.show {
+    height: 100%;
+    transition: height 0.3s ease-in-out;
+}
+
+.booking-detail:nth-child(4n) {
+    border-right: 0;
+}
+
+.booking-detail strong {
+    color: #000;
+    font-size: 1rem;
+    font-weight: 400;
+}
+
+.booking-price strong {
+    font-size: 1.25rem;
+}
+
+@media (max-width: 700px) {
+    main {
+        padding-top: 2rem;
+    }
+
+    .info-wrapper,
+    .bookings-overview {
+        width: min(100% - 2rem, 1120px);
+    }
+
+    .info-wrapper {
+        margin-bottom: 1.5rem;
+    }
+
+    .bookings-overview {
+        padding-bottom: 2rem;
+    }
+
+    .bookings-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .booking-route {
+        gap: 0.75rem;
+        padding: 1.5rem 1rem;
+    }
+
+    .booking-card-footer {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .booking-detail:nth-child(2n),
+    .booking-detail:last-child {
+        border-right: 0;
+    }
+}
+
+@media (max-width: 480px) {
+    .booking-card-header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .booking-route {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+
+    .booking-airport-arrival {
+        text-align: left;
+    }
+
+    .booking-line {
+        align-items: flex-start;
+        flex-direction: column-reverse;
+    }
+
+    .booking-card-footer {
+        grid-template-columns: 1fr;
+    }
+
+    .booking-detail {
+        border-right: 0;
+        border-bottom: 1px solid #000;
+    }
+
+    .booking-detail:last-child {
+        border-bottom: 0;
+    }
+}

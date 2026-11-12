@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <link rel="stylesheet" href="/styles/app.css" />
+        <link rel="stylesheet" href="/styles/bookings.css" />
+        <title>My Bookings</title>
+    </head>
+    <body>
+        <header>
+            <div class="logo">the traveller</div>
+            <ul class="nav-links">
+                <li><a href="/flights" class="flights-link">My tickets</a></li>
+                <li>
+                    <button id="account-btn" popovertarget="account-popup">
+                        Account
+                    </button>
+                </li>
+            </ul>
+            <dialog class="account-popup" id="account-popup" popover>
+                <form id="login" method="post">
+                    <h3>Login</h3>
+                    <input
+                        type="text"
+                        name="email"
+                        placeholder="E-Mail"
+                        id="login-email"
+                        required
+                    />
+                    <input
+                        type="password"
+                        name="password"
+                        placeholder="Password"
+                        id="login-password"
+                        required
+                    />
+                    <button type="submit">Login</button>
+                    <button
+                        type="button"
+                        id="switch-to-register"
+                        class="switch"
+                    >
+                        Register
+                    </button>
+                </form>
+                <form id="register" method="post">
+                    <h3>Register</h3>
+                    <input
+                        type="text"
+                        name="firstName"
+                        placeholder="First name"
+                        id="register-firstname"
+                        required
+                    />
+                    <input
+                        type="text"
+                        name="lastName"
+                        placeholder="Last name"
+                        id="register-lastname"
+                        required
+                    />
+                    <input
+                        type="email"
+                        name="email"
+                        placeholder="E-Mail"
+                        id="register-email"
+                        required
+                    />
+                    <input
+                        type="password"
+                        name="password"
+                        placeholder="Password"
+                        id="register-password"
+                        required
+                    />
+                    <button type="submit">Register</button>
+                    <button type="button" id="switch-to-login" class="switch">
+                        Login
+                    </button>
+                </form>
+                <form id="logout" style="display: none" method="post">
+                    <p>Signed in as <span id="user-name"></span></p>
+                    <button type="submit">Logout</button>
+                </form>
+            </dialog>
+            <div class="ticket-info" id="ticket-info">
+                <p class="message">You can now find your ticket here!</p>
+            </div>
+        </header>
+        <main>
+            <div class="info-wrapper">
+                <h1>My bookings</h1>
+            </div>
+
+            <section class="bookings-overview">
+                <div class="bookings-heading">
+                    <div>
+                        <span class="section-kicker">Your travel plans</span>
+                        <h2>Purchased seats</h2>
+                    </div>
+                    <span class="booking-count">3 bookings</span>
+                </div>
+
+                <ul class="bookings-list">
+                    <li class="booking-card">
+                        <div class="booking-card-header">
+                            <span class="booking-status">Confirmed</span>
+                            <span class="booking-reference">Booking #0001</span>
+                        </div>
+                        <div class="booking-route">
+                            <div class="booking-airport">
+                                <span class="booking-time">08:00</span>
+                                <strong>FRA</strong>
+                                <span>Frankfurt</span>
+                            </div>
+                            <div class="booking-line">
+                                <span>2h 30min</span>
+                                <i></i>
+                            </div>
+                            <div
+                                class="booking-airport booking-airport-arrival"
+                            >
+                                <span class="booking-time">10:30</span>
+                                <strong>ARN</strong>
+                                <span>Stockholm</span>
+                            </div>
+                        </div>
+                        <div class="booking-card-footer">
+                            <div class="booking-detail">
+                                <span>Flight</span>
+                                <strong>LH400</strong>
+                            </div>
+                            <div class="booking-detail">
+                                <span>Seat</span>
+                                <strong>12A</strong>
+                            </div>
+                            <div class="booking-detail">
+                                <span>Class</span>
+                                <strong>Economy</strong>
+                            </div>
+                            <div class="booking-detail">
+                                <span>Download</span>
+                                <strong>PDF</strong>
+                            </div>
+                        </div>
+                        <div class="booking-card-qrcode">
+                            <p class="show-ticket">Show ticket</p>
+                        </div>
+                        <div class = "qrcode-wrapper">
+                            <div class="qrcode-field"></div>
+                        </div>
+                    </li>
+                </ul>
+            </section>
+        </main>
+        <footer>
+            <ul>
+                <li><a href="#">Contact</a></li>
+                <li><a href="#">Impressum</a></li>
+                <li><a href="#">Datenschutz</a></li>
+            </ul>
+        </footer>
+        <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+        <script src="/scripts/bookings.js"></script>
+    </body>
+</html>

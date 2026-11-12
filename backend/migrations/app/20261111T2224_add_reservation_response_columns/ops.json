@@ -1,0 +1,85 @@
+[
+  {
+    "id": "column.idempotency_keys.response",
+    "label": "Add column response to idempotency_keys",
+    "summary": "Adds column response to table idempotency_keys",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "idempotency_keys"
+      }
+    },
+    "operationClass": "additive",
+    "precheck": [
+      {
+        "description": "ensure column \"response\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "idempotency_keys",
+          "response"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"response\" on \"idempotency_keys\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"response\"",
+        "sql": "ALTER TABLE \"public\".\"idempotency_keys\" ADD COLUMN \"response\" json DEFAULT ('{}'::json) NOT NULL"
+      },
+      {
+        "description": "drop temporary default from column \"response\"",
+        "sql": "ALTER TABLE \"public\".\"idempotency_keys\" ALTER COLUMN \"response\" DROP DEFAULT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"response\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "idempotency_keys",
+          "response"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"response\" on \"idempotency_keys\""
+        }
+      },
+      {
+        "description": "verify column \"response\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "idempotency_keys",
+          "response",
+          "NO"
+        ]
+      },
+      {
+        "description": "verify column \"response\" has no default after temporary default removal",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"column_default\" IS NOT NULL)) AS \"result\"",
+        "params": [
+          "public",
+          "idempotency_keys",
+          "response"
+        ]
+      },
+      {
+        "description": "verify column \"response\" has type \"json\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "idempotency_keys",
+          "response",
+          "json"
+        ]
+      }
+    ]
+  }
+]

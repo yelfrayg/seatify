@@ -11,7 +11,7 @@
         <header>
             <div class="logo">the traveller</div>
             <ul class="nav-links">
-                <li><a href="/flights">My tickets</a></li>
+                <li><a href="/flights" class="flights-link">My tickets</a></li>
                 <li>
                     <button id="account-btn" popovertarget="account-popup">
                         Account
@@ -84,28 +84,66 @@
                     <button type="submit">Logout</button>
                 </form>
             </dialog>
+            <div class="ticket-info" id="ticket-info">
+                <p class="message">You can now find your ticket here!</p>
+            </div>
         </header>
         <main>
+            <div class="info-wrapper">
+                <h1>Finalize your Booking</h1>
+            </div>
             <div class="wrapper">
-                <aside class="info-wrapper">
-                    <h2>Summary</h2>
-                    <p>Review your booking details below.</p>
-                    <div class="summary-details">
-                        <p>
-                            <strong>Flight Number:</strong>
-                            <span id="flight-id"></span>
-                        </p>
-                        <p>
-                            <strong>Seat Number:</strong>
-                            <span id="seat-number"></span>
-                        </p>
-                    </div>
-                    <button id="confirm-booking">Confirm Booking</button>
-                </aside>
+                <section class="booking-summary">
+                    <header class="summary-header">
+                        <div>
+                            <span class="summary-kicker">Your itinerary</span>
+                            <h2>Booking Summary</h2>
+                        </div>
+                        <span class="summary-status">Seat reserved</span>
+                    </header>
 
-                <section class="confirmation-container">
-                    <div id="confirmation-message" class="confirmation-message">
-                        <!-- Confirmation message will be displayed here -->
+                    <div class="flight-route">
+                        <div class="route-point">
+                            <span class="route-time">08:00</span>
+                            <strong>FRA</strong>
+                            <span>Frankfurt</span>
+                        </div>
+                        <div class="route-connector">
+                            <span>2h 30min</span>
+                            <i></i>
+                        </div>
+                        <div class="route-point route-point-arrival">
+                            <span class="route-time">10:30</span>
+                            <strong>ARN</strong>
+                            <span>Stockholm</span>
+                        </div>
+                    </div>
+
+                    <div class="summary-details">
+                        <div class="summary-item">
+                            <span>Flight</span>
+                            <strong id="flight-id">LH400</strong>
+                        </div>
+                        <div class="summary-item">
+                            <span>Date</span>
+                            <strong id="flight-date">To be confirmed</strong>
+                        </div>
+                        <div class="summary-item">
+                            <span>Seat</span>
+                            <strong id="seat-number">—</strong>
+                        </div>
+                        <div class="summary-item">
+                            <span>Travel class</span>
+                            <strong id="flight-class">Economy</strong>
+                        </div>
+                    </div>
+
+                    <div class="summary-footer">
+                        <div class="total">
+                            <span>Total fare</span>
+                            <strong>120,15 €<span id="seat-price"></span></strong>
+                        </div>
+                        <button id="confirm-booking">Confirm Booking</button>
                     </div>
                 </section>
             </div>

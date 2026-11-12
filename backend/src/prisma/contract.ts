@@ -35,6 +35,7 @@ export const contract = defineContract(
             fields: {
                 id: field.column(type.String()).id(),
                 key: field.column(type.String()).unique().column("key_value"),
+                response: field.column(type.Json()).column("response"),
                 createdAt: field
                     .column(type.DateTime())
                     .default(now())

@@ -19,5 +19,6 @@ CREATE TABLE users (
 CREATE TABLE idempotency_keys (
     id VARCHAR(50) PRIMARY KEY,
     key_value VARCHAR(255) NOT NULL UNIQUE,
+    response JSON NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );

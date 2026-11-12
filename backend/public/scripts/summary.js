@@ -6,8 +6,8 @@ const selectedFlightElement = document.getElementById('flight-id');
 const bookingBtn = document.getElementById('confirm-booking');
 
 if (selectedSeatElement && selectedFlightElement) {
-    selectedSeatElement.innerHTML = `${selectedSeatNumber} <br> from Frankfurt to New York`;
-    selectedFlightElement.innerHTML = `${selectedFlightId}`;
+    selectedSeatElement.textContent = selectedSeatNumber || '—';
+    selectedFlightElement.textContent = selectedFlightId || '—';
 }
 
 if(selectedFlightId && selectedSeatNumber) {
@@ -29,6 +29,8 @@ if(selectedFlightId && selectedSeatNumber) {
             setTimeout(() => {
                 bookingBtn.innerHTML = `Booking confirmed!`;
                 bookingBtn.style.backgroundColor = 'green';
+                const ticketInfo = document.getElementById('ticket-info');
+                ticketInfo.classList.add('show');
             }, 2000);
         }
     })

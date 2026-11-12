@@ -23,7 +23,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'32236d1eac6fc05989b068e25ea126e24429132d6af23dedc978754609c8699b'>;
+  StorageHashBase<'4e69990cd337402e90732f05ae828d977085461c90a404f153ba16de914de44e'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
@@ -312,6 +312,7 @@ export namespace Models {
     createdAt: FieldOutputTypes['public']['IdempotentKey']['createdAt'];
     id: FieldOutputTypes['public']['IdempotentKey']['id'];
     key: FieldOutputTypes['public']['IdempotentKey']['key'];
+    response: FieldOutputTypes['public']['IdempotentKey']['response'];
     readonly [RelationKeys]?: never;
   };
   export type public_Seat = {
@@ -381,6 +382,12 @@ type ContractBase = Omit<
                 readonly key_value: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly response: {
+                  readonly dataType: 'pg/json';
+                  readonly codecId: 'pg/json@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -527,6 +534,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly response: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/json@1' };
+              };
             };
             readonly relations: Record<string, never>;
             readonly storage: {
@@ -536,6 +547,7 @@ type ContractBase = Omit<
                 readonly createdAt: { readonly column: 'created_at' };
                 readonly id: { readonly column: 'id' };
                 readonly key: { readonly column: 'key_value' };
+                readonly response: { readonly column: 'response' };
               };
             };
           };

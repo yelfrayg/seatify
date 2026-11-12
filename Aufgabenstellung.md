@@ -51,11 +51,6 @@ Ziel: Der Sitzplan steht als statische Seite, noch ohne Backend. Erst das Ausseh
 5. Schreibe in `app.js` die Logik für die Auswahl: Klick auf einen freien Sitz wählt ihn aus, ein zweiter Klick hebt die Auswahl auf, belegte Sitze sind nicht klickbar.
 6. Platziere eine Meldungszeile für Rückmeldungen (zum Beispiel „Sitz 12A wurde gerade vergeben“). Sie bleibt zunächst leer.
 
-**Hinweise**
-
-- Ein `<button>` pro Sitz ist besser als ein `<div>`, weil Tastaturbedienung und Screenreader dann funktionieren.
-- Speichere den Zustand eines Sitzes in einem Attribut, zum Beispiel `data-status="free"`, und style danach mit `[data-status="free"]`.
-
 **Checkpoint**
 
 - Du kannst alle vier Zustände im Browser sehen, indem du sie testweise von Hand im HTML setzt.
@@ -70,7 +65,7 @@ Ziel: Ein laufendes PostgreSQL mit den Tabellen für Sitze und Idempotency-Keys.
 1. Starte PostgreSQL in Docker:
 
 ```
-docker run --name flights-db -e POSTGRES_PASSWORD=geheim -e POSTGRES_DB=flights -p 5432:5432 -d postgres:16
+docker run --name flights-db -e POSTGRES_PASSWORD=geheim -e POSTGRES_DB=flights -p 5432:5432 -d postgres:18
 ```
 
 2. Öffne eine SQL-Konsole in der Datenbank:

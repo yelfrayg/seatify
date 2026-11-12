@@ -6,7 +6,7 @@ export const validateIdempotencyKey = async (req: Request, res: Response, next: 
     if(idempotencyKey) {
         const keyExists = await checkKeyExists(idempotencyKey);
         if(keyExists) {
-            return res.status(409).json({ error: 'Bereits angefragt. 10 Sekunden Cooldown.' });
+            return res.status(200).json(keyExists.response);
         }
         const saveKeyResponse = await saveKey(idempotencyKey);
         if(!saveKeyResponse.success) {
