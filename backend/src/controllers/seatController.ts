@@ -5,7 +5,6 @@ import {
     getSeatByIdService,
     bookSeatService,
 } from "../services/seatService";
-import { updateKeyResponse } from "../services/keyService";
 
 export const getSeats = async (req: Request, res: Response) => {
     try {
@@ -40,10 +39,8 @@ export const reserveSeat = async (req: Request, res: Response) => {
             currentSeatVersion,
         );
         if (!reservedSeat.success) {
-            await updateKeyResponse(req.header("Idempotency-Key") as string, { error: reservedSeat.error });
             return res.status(409).json({ error: reservedSeat.error });
         }
-        await updateKeyResponse(req.header("Idempotency-Key") as string, reservedSeat);
         return res.status(200).json(reservedSeat);
     } catch (error) {
         return res.status(500).json({ error: "Error reserving seat" });

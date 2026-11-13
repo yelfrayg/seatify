@@ -3,8 +3,11 @@ import { ServiceResponse } from "../../types";
 import { v4 as uuidv4 } from "uuid";
 import { db } from "../prisma/db";
 import { hashPassword } from "../utils/hashPassword";
+import jwt from "jsonwebtoken";
 
 dotenv.config();
+
+const JWT_EXPIRATION = '24h'; // Set the expiration time for the token
 
 export async function saveUser(
     firstName: string,
@@ -29,9 +32,18 @@ export async function saveUser(
             };
         }
 
+        const jwtToken = jwt.sign(
+            { userId: user.id, email: user.email, role: 'user:default' },
+            process.env.JWT_SECRET as string,
+            { expiresIn: JWT_EXPIRATION || '1h' } // Set the expiration time for the token
+        );
+
         return {
             success: true,
-            data: user,
+            data: {
+                user: user,
+                token: jwtToken,
+            },
             error: null,
         };
     } catch (error) {

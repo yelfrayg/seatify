@@ -161,7 +161,7 @@ a:focus-visible {
     right: anchor(right);
     margin-block-start: 1rem;
     padding: 1.5rem;
-    width: 100%;
+    width: 10vw;
     min-width: 300px;
     background: white;
     border: 1px solid red;

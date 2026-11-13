@@ -8,7 +8,7 @@ export const register = async (req: Request, res: Response) => {
         if(!result.success) {
             return res.status(500).json({ error: result.error });
         }
-        return res.status(201).json({ message: 'User registered successfully' });
+        return res.status(201).json(result);
     } catch (error) {
         console.error('Error registering user:', error);
         return res.status(500).json({ error: error });
@@ -18,8 +18,6 @@ export const register = async (req: Request, res: Response) => {
 export const login = async (req: Request, res: Response) => {
     try {
         const { email, password } = req.body;
-        // Hier sollte die Logik für die Benutzeranmeldung implementiert werden.
-        // Zum Beispiel: Überprüfen, ob der Benutzer existiert, das Passwort überprüfen usw.
         const loginTry = await checkExistence(email, password);
         if (!loginTry.success) {
             return res.status(401).json({ error: loginTry.error });

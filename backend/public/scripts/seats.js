@@ -78,12 +78,14 @@ document.addEventListener("DOMContentLoaded", async () => {
                 console.log(`Seat status: ${seatElement.getAttribute('data-seat-status')}`);
 
                 console.log(`Seat ${seat.seatNumber} is free, proceeding with reservation.`);
+                console.log('JWT: ', localStorage.getItem('jwtToken'));
                 const response = await fetch(`/api/seats/reserve/${flightId}/${seat.seatNumber}`, {
                     method: 'PUT',
                     headers: {
                         'Content-Type': 'application/json',
                         'Idempotency-Key': idempotencyKey,
                         'User-Id': localStorage.getItem('userId') || '',
+                        'Authorization': `Bearer ${localStorage.getItem('jwtToken') || ''}`,
                     },
                 })
                 const data = await response.json();

@@ -60,6 +60,14 @@ async function handleRegister(event) {
         if (data.error) {
             alert("A user with this email already exists.");
         }
+        else {
+            localStorage.setItem("userId", data.data.user.id);
+            localStorage.setItem("jwtToken", data.data.token);
+            localStorage.setItem("userName", data.data.user.firstName + " " + data.data.user.lastName);
+            const userNameElement = document.getElementById("user-name");
+            userNameElement.textContent = localStorage.getItem("userName");
+            switchToLogin();
+        }
 
     } catch (error) {
         console.log(`Error registering user: ${error}`);

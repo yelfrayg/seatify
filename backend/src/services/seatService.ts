@@ -38,10 +38,34 @@ export async function reserveSeatService(
     try {
         // Es soll nur der Sitz geupdatet werden, wenn die currentVersion mit der Version in der Datenbank übereinstimmt. Dies verhindert, dass ein Sitz von zwei Benutzern gleichzeitig reserviert wird.
         console.log(`Reserving seat ${seatNumber} for flight ${flightId} by user ${userId} with current version ${currentVersion}`);
+
+        const existingSeat = await db.orm.public.Seat.where({
+            flightId: flightId,
+            seatNumber: seatNumber,
+        }).first();
+
+        if (!existingSeat) {
+            return {
+                success: false,
+                error: "Seat not found",
+            };
+        }
+
+        // A reservation can be resumed by its owner without trying to reserve it again.
+        if (
+            existingSeat.status === ("RESERVED" as SeatStatus) &&
+            existingSeat.userId === userId
+        ) {
+            return {
+                success: true,
+                data: existingSeat,
+            };
+        }
+
         const seat = await db.orm.public.Seat.where({
             flightId: flightId,
             seatNumber: seatNumber,
-            userId: null, // Nur freie Sitze können reserviert werden
+            userId: null, // Nur freie Sitze können reserviert werden. Die Reservierung kann nur fortgesetzt werden, wenn der Sitz null ist , oder der Benutzer, der reserviert, bereits der Besitzer des Sitzes ist.
             status: "FREE" as SeatStatus,
             version: currentVersion, // Überprüfen der Version
         }).update({
