@@ -1,9 +1,6 @@
 
-const TARGET_URL = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=RDdQw4w9WgXcQ&start_radio=1';
-
 document.addEventListener('DOMContentLoaded', async () => {
     await getUserFlights()
-    createTickets()
 });
 
 async function getUserFlights() {
@@ -11,6 +8,8 @@ async function getUserFlights() {
     const jwtToken = localStorage.getItem('jwtToken');
     const bookingCounter = document.querySelector('.booking-count');
     const listContainer = document.querySelector('.bookings-list');
+    const reservationCounter = document.querySelector('.reservation-count');
+    const reservationContainer = document.querySelector('.reservation-list');
 
     try {
         const response = await fetch(`/api/users/${userId}`, {
@@ -22,8 +21,14 @@ async function getUserFlights() {
         })
         const data = await response.json();
         console.log('Fetched bookings:', data);
-        const bookingCount = data.length;
-        switch (bookingCount) {
+        if (!response.ok) {
+            throw new Error(data.error || 'Could not fetch bookings');
+        }
+
+        const bookings = data.filter((booking) => booking.status === 'TAKEN');
+        const reservations = data.filter((booking) => booking.status === 'RESERVED');
+
+        switch (bookings.length) {
             case 0:
                 bookingCounter.textContent = 'No bookings yet';
                 listContainer.innerHTML = '<p class="error-message">No bookings found.</p>';
@@ -32,83 +37,72 @@ async function getUserFlights() {
                 bookingCounter.textContent = '1 booking';
                 break;
             default:
-                bookingCounter.textContent = `${bookingCount} bookings`;
+                bookingCounter.textContent = `${bookings.length} bookings`;
         }
 
-        data.forEach((b, i) => {
-            const bookingCard = document.createElement('li');
-            bookingCard.classList.add('booking-card');
-            bookingCard.innerHTML = `
-                <div class="booking-card-header">
-                    <span class="booking-status">PAYED</span>
-                    <span class="booking-reference">Booking #${String(i + 1).padStart(4, '0')}</span>
-                </div>
-                <div class="booking-route">
-                    <div class="booking-airport">
-                        <span class="booking-time">08:00</span>
-                        <strong>FRA</strong>
-                        <span>Frankfurt</span>
-                    </div>
-                    <div class="booking-line">
-                        <span>2h 30min</span>
-                        <i></i>
-                    </div>
-                    <div
-                        class="booking-airport booking-airport-arrival"
-                    >
-                        <span class="booking-time">10:30</span>
-                        <strong>ARN</strong>
-                        <span>Stockholm</span>
-                    </div>
-                </div>
-                <div class="booking-card-footer">
-                    <div class="booking-detail">
-                        <span>Flight</span>
-                        <strong>${b.flightId}</strong>
-                    </div>
-                    <div class="booking-detail">
-                        <span>Seat</span>
-                        <strong>${b.seatNumber}</strong>
-                    </div>
-                    <div class="booking-detail">
-                        <span>Class</span>
-                        <strong>Economy</strong>
-                    </div>
-                    <div class="booking-detail">
-                        <span>Download</span>
-                        <strong>PDF</strong>
-                    </div>
-                </div>
-                <div class="booking-card-qrcode">
-                    <p class="show-ticket">Show ticket</p>
-                </div>
-                <div class = "qrcode-wrapper">
-                    <div class="qrcode-field"></div>
-                </div>
-            `
-            listContainer.appendChild(bookingCard);
-        })
+        switch (reservations.length) {
+            case 0:
+                reservationCounter.textContent = 'No reservations';
+                reservationContainer.innerHTML = '<li class="reservation-empty">No reservations yet.</li>';
+                break;
+            case 1:
+                reservationCounter.textContent = '1 reservation';
+                break;
+            default:
+                reservationCounter.textContent = `${reservations.length} reservations`;
+        }
+
+        if (bookings.length > 0) {
+            listContainer.innerHTML = '';
+            listContainer.append(...bookings.map(createBookingCard));
+        }
+        if (reservations.length > 0) {
+            reservationContainer.innerHTML = '';
+            reservationContainer.append(...reservations.map(createBookingCard));
+        }
     } catch (error) {
         listContainer.innerHTML = '<p class="error-message">Error fetching user flights. Please try again later.</p>';
+        reservationContainer.innerHTML = '<li class="reservation-empty">Error fetching reservations.</li>';
     }
 }
 
-function createTickets() {
-    const ticketButtons = document.querySelectorAll('.show-ticket');
-    const qrCodeElements = document.querySelectorAll('.qrcode-field');
+function createBookingCard(booking) {
+    const card = document.createElement('li');
+    card.classList.add('booking-card');
 
-    qrCodeElements.forEach((element) => {
-        new QRCode(element, {
-            text: TARGET_URL,
-            width: 256,
-            height: 256,
-        });
+    const isReservation = booking.status === 'RESERVED';
+    card.innerHTML = `
+        <div class="booking-card-header">
+            <span class="booking-status">${isReservation ? 'Reserved' : 'Purchased'}</span>
+            <span class="booking-reference">${booking.flightId}</span>
+        </div>
+        <div class="booking-route">
+            <div class="booking-airport">
+                <strong>FRA</strong>
+                <span>Frankfurt</span>
+            </div>
+            <div class="booking-line">
+                <span>${booking.flightId}</span>
+                <i></i>
+            </div>
+            <div class="booking-airport booking-airport-arrival">
+                <strong>ARN</strong>
+                <span>Stockholm</span>
+            </div>
+        </div>
+        <div class="booking-card-footer">
+            <div class="booking-detail">
+                <span>Flight number</span>
+                <strong>${booking.flightId}</strong>
+            </div>
+            <div class="booking-detail">
+                <span>Reserved seat</span>
+                <strong>${booking.seatNumber}</strong>
+            </div>
+        </div>
+    `;
+    card.addEventListener('click', () => {
+        window.location.href = `/summary/${booking.flightId}/${booking.id}`;
     });
-
-    ticketButtons.forEach((button) => {
-        button.addEventListener('click', () => {
-            const qrcodeWrapper = button.closest('.booking-card').querySelector('.qrcode-wrapper');
-            qrcodeWrapper.classList.toggle('show');
-        });
-    });
+    return card;
 }

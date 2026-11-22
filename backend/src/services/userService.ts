@@ -97,15 +97,18 @@ export async function checkExistence(
 
 export async function getBookingsByUserId(userId: string): Promise<ServiceResponse<any>> {
     try {
-        const bookings = await db.orm.public.Seat.where({
-            userId: userId,
-            status: "TAKEN" as SeatStatus
-        })
-        .select("id", "seatNumber", "flightId", "reservedAt")
+        const bookings = await db.orm.public.Seat
+        .where({ userId: userId })
+        .select("id", "seatNumber", "flightId", "status", "reservedAt")
         .all();
+        const activeBookings = bookings.filter(
+            (booking) =>
+                booking.status === ("RESERVED" as SeatStatus) ||
+                booking.status === ("TAKEN" as SeatStatus)
+        );
         return {
             success: true,
-            data: bookings,
+            data: activeBookings,
             error: null,
         };
     } catch (error) {

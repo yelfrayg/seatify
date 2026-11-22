@@ -51,14 +51,25 @@ export async function reserveSeatService(
             };
         }
 
+        const now = new Date();
         // A reservation can be resumed by its owner without trying to reserve it again.
         if (
-            existingSeat.status === ("RESERVED" as SeatStatus) &&
-            existingSeat.userId === userId
+            (existingSeat.status === ("RESERVED" as SeatStatus) &&
+            existingSeat.userId === userId)
         ) {
             return {
                 success: true,
                 data: existingSeat,
+            };
+        }
+        else if (
+            existingSeat.status === ("RESERVED" as SeatStatus) &&
+            existingSeat.reservedAt &&
+            (now.getTime() - existingSeat.reservedAt.getTime()) < 1000 * 60 * 10 // 10 minutes
+        ) {
+            return {
+                success: false,
+                error: `Seat ${seatNumber} is already reserved by another user.`,
             };
         }
 
@@ -95,13 +106,24 @@ export async function reserveSeatService(
 
 export async function getSeatByIdService(
     flightId: string,
-    seatNumber: string,
+    seatIdentifier: string,
 ): Promise<ServiceResponse<any>> {
     try {
-        const seat = await db.orm.public.Seat.where({
-            flightId: flightId,
-            seatNumber: seatNumber,
-        }).first();
+        let seat = await db.orm.public.Seat
+            .where({
+                flightId: flightId,
+                id: seatIdentifier,
+            })
+            .first();
+
+        if (!seat) {
+            seat = await db.orm.public.Seat
+                .where({
+                    flightId: flightId,
+                    seatNumber: seatIdentifier,
+                })
+                .first();
+        }
         if (!seat) {
             return {
                 success: false,
@@ -124,15 +146,38 @@ export async function getSeatByIdService(
 export async function bookSeatService(
     userId: string,
     flightId: string, 
-    seatNumber: string
+    seatIdentifier: string
 ): Promise<ServiceResponse<any>> {
     try {
-        console.log(`Booking seat ${seatNumber} for flight ${flightId}`);
+        let existingSeat = await db.orm.public.Seat
+            .where({
+                id: seatIdentifier,
+                flightId: flightId,
+            })
+            .first();
+
+        if (!existingSeat) {
+            existingSeat = await db.orm.public.Seat
+                .where({
+                    seatNumber: seatIdentifier,
+                    flightId: flightId,
+                })
+                .first();
+        }
+
+        if (!existingSeat) {
+            return {
+                success: false,
+                error: "Seat not found",
+            };
+        }
+
+        console.log(`Booking seat ${existingSeat.seatNumber} for flight ${flightId}, with userId: ${userId}, current status: ${existingSeat.status}, current version: ${existingSeat.version}`);
         const seat = await db.orm.public.Seat.where({
-            userId: userId, // Only seats reserved by the user can be booked
-            status: "RESERVED" as SeatStatus, // Only reserved seats can be booked
+            id: existingSeat.id,
+            userId: userId,
+            status: "RESERVED" as SeatStatus | "FREE" as SeatStatus,
             flightId: flightId,
-            seatNumber: seatNumber,
         })
         .update({
             status: "TAKEN" as SeatStatus,
@@ -140,7 +185,7 @@ export async function bookSeatService(
         if (!seat) {
             return {
                 success: false,
-                error: "Seat not found",
+                error: "Sie müssen den Sitzplatz zuerst reservieren, bevor Sie ihn buchen können.",
             };
         }
         return {

@@ -45,8 +45,17 @@ main {
     text-transform: uppercase;
 }
 
+.heading-note {
+    color: #666;
+    font-size: 0.75rem;
+    font-weight: 400;
+    letter-spacing: 0.1rem;
+    text-transform: uppercase;
+}
+
 .bookings-heading h2 {
     margin: 0.5rem 0 0;
+    margin-bottom: 0.5rem;
     color: #000;
     font-size: clamp(1.5rem, 3vw, 2.25rem);
     font-weight: 400;
@@ -69,9 +78,34 @@ main {
     list-style: none;
 }
 
-.booking-card {
+.reservation-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr));
+    align-items: start;
+    gap: 1.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.reservation-empty {
+    padding: 2rem;
     border: 1px solid #000;
+    color: #666;
     background: #fff;
+}
+
+.booking-card {
+    border: 1px solid black;
+    background: white;
+    transition: transform 0.2s ease-in-out;
+    cursor: pointer;
+
+    &:hover {
+        transform: translateY(-0.5rem);
+        transition: transform 0.2s ease-in-out;
+        background-color: rgb(233, 233, 233);
+    }
 }
 
 .booking-card-header {
@@ -85,7 +119,7 @@ main {
 }
 
 .booking-status {
-    color: #000;
+    color: black;
 }
 
 .booking-route {
@@ -152,7 +186,7 @@ main {
 
 .booking-card-footer {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     border-top: 1px solid #000;
 }
 
@@ -164,45 +198,9 @@ main {
     gap: 1rem;
     padding: 1rem 1.5rem;
     border-right: 1px solid #000;
-    border-bottom: 1px solid #000;
 }
 
-.booking-card-qrcode {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0.5rem;
-    cursor: pointer;
-
-    &:hover {
-        text-decoration: underline;
-    }
-}
-
-.qrcode-wrapper {
-    display: flex;
-    align-items: flex-start;
-    justify-content: center;
-    width: 100%;
-    height: 0vh;
-    overflow: hidden;
-    transition: height 0.3s ease-in-out;
-
-    .qrcode-field {
-        display: flex;
-        align-items: flex-start;
-        justify-content: center;
-        width: 50vh;
-        padding-bottom: 2rem;
-    }
-}
-
-.qrcode-wrapper.show {
-    height: 100%;
-    transition: height 0.3s ease-in-out;
-}
-
-.booking-detail:nth-child(4n) {
+.booking-detail:nth-child(2n) {
     border-right: 0;
 }
 

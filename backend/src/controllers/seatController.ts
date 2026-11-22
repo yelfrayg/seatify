@@ -35,11 +35,11 @@ export const reserveSeat = async (req: Request, res: Response) => {
         const reservedSeat = await reserveSeatService(
             userId as string,
             flightId as string,
-            seatId as string,
+            selectSeat.data.seatNumber,
             currentSeatVersion,
         );
         if (!reservedSeat.success) {
-            return res.status(409).json({ error: reservedSeat.error });
+            return res.status(409).json({ error: reservedSeat });
         }
         return res.status(200).json(reservedSeat);
     } catch (error) {

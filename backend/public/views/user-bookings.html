@@ -16,7 +16,7 @@
         <header>
             <div class="logo">the traveller</div>
             <ul class="nav-links">
-                <li><a href="/bookings" class="flights-link">My tickets</a></li>
+                <li><a href="/bookings" class="flights-link">My travel information</a></li>
                 <li>
                     <button id="account-btn" popovertarget="account-popup">
                         Account
@@ -95,16 +95,31 @@
         </header>
         <main>
             <div class="info-wrapper">
-                <h1>My bookings</h1>
+                <h1>Travel information</h1>
             </div>
 
             <section class="bookings-overview">
                 <div class="bookings-heading">
                     <div>
+                        <span class="section-kicker">Your reservation plans</span>
+                        <h2>Reserved seats</h2>
+                        <small class="heading-note">Each seat is reserved for <strong>10 minutes</strong>. New reservations will replace existing ones.</small>
+                    </div>
+                    <span class="reservation-count">0 reservations</span>
+                </div>
+
+                <ul class="reservation-list">
+                    <li class="reservation-empty">No reservations yet.</li>
+                </ul>
+            </section>
+            <section class="bookings-overview">
+
+                <div class="bookings-heading">
+                    <div>
                         <span class="section-kicker">Your travel plans</span>
                         <h2>Purchased seats</h2>
                     </div>
-                    <span class="booking-count">3 bookings</span>
+                    <span class="booking-count">0 bookings</span>
                 </div>
 
                 <ul class="bookings-list">
