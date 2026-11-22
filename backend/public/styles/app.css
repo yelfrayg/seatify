@@ -164,7 +164,6 @@ a:focus-visible {
     width: 10vw;
     min-width: 300px;
     background: white;
-    border: 1px solid red;
     box-shadow: 0 0 1rem rgba(0, 0, 0, 0.25);
 
     position-anchor: --flights-link;

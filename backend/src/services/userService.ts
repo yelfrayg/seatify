@@ -1,5 +1,5 @@
 import dotenv from "dotenv";
-import { ServiceResponse } from "../../types";
+import { SeatStatus, ServiceResponse } from "../../types";
 import { v4 as uuidv4 } from "uuid";
 import { db } from "../prisma/db";
 import { hashPassword } from "../utils/hashPassword";
@@ -71,13 +71,45 @@ export async function checkExistence(
                 error: "User not found",
             };
         }
+
+        const jwtToken = jwt.sign(
+            { userId: user.id, email: user.email, role: 'user:default' },
+            process.env.JWT_SECRET as string,
+            { expiresIn: JWT_EXPIRATION }
+        );
+
         return {
             success: true,
-            data: user,
+            data: {
+                ...user,
+                token: jwtToken,
+            },
             error: null,
         };
     } catch (error) {
         console.error("Error checking user existence:", error);
+        return {
+            success: false,
+            error: JSON.stringify(error),
+        };
+    }
+}
+
+export async function getBookingsByUserId(userId: string): Promise<ServiceResponse<any>> {
+    try {
+        const bookings = await db.orm.public.Seat.where({
+            userId: userId,
+            status: "TAKEN" as SeatStatus
+        })
+        .select("id", "seatNumber", "flightId", "reservedAt")
+        .all();
+        return {
+            success: true,
+            data: bookings,
+            error: null,
+        };
+    } catch (error) {
+        console.error("Error fetching bookings by user ID:", error);
         return {
             success: false,
             error: JSON.stringify(error),

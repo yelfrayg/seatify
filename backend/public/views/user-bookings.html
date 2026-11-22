@@ -5,13 +5,18 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <link rel="stylesheet" href="/styles/app.css" />
         <link rel="stylesheet" href="/styles/bookings.css" />
+        <script
+            src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"
+            defer
+        ></script>
+
         <title>My Bookings</title>
     </head>
     <body>
         <header>
             <div class="logo">the traveller</div>
             <ul class="nav-links">
-                <li><a href="/flights" class="flights-link">My tickets</a></li>
+                <li><a href="/bookings" class="flights-link">My tickets</a></li>
                 <li>
                     <button id="account-btn" popovertarget="account-popup">
                         Account
@@ -103,54 +108,7 @@
                 </div>
 
                 <ul class="bookings-list">
-                    <li class="booking-card">
-                        <div class="booking-card-header">
-                            <span class="booking-status">Confirmed</span>
-                            <span class="booking-reference">Booking #0001</span>
-                        </div>
-                        <div class="booking-route">
-                            <div class="booking-airport">
-                                <span class="booking-time">08:00</span>
-                                <strong>FRA</strong>
-                                <span>Frankfurt</span>
-                            </div>
-                            <div class="booking-line">
-                                <span>2h 30min</span>
-                                <i></i>
-                            </div>
-                            <div
-                                class="booking-airport booking-airport-arrival"
-                            >
-                                <span class="booking-time">10:30</span>
-                                <strong>ARN</strong>
-                                <span>Stockholm</span>
-                            </div>
-                        </div>
-                        <div class="booking-card-footer">
-                            <div class="booking-detail">
-                                <span>Flight</span>
-                                <strong>LH400</strong>
-                            </div>
-                            <div class="booking-detail">
-                                <span>Seat</span>
-                                <strong>12A</strong>
-                            </div>
-                            <div class="booking-detail">
-                                <span>Class</span>
-                                <strong>Economy</strong>
-                            </div>
-                            <div class="booking-detail">
-                                <span>Download</span>
-                                <strong>PDF</strong>
-                            </div>
-                        </div>
-                        <div class="booking-card-qrcode">
-                            <p class="show-ticket">Show ticket</p>
-                        </div>
-                        <div class = "qrcode-wrapper">
-                            <div class="qrcode-field"></div>
-                        </div>
-                    </li>
+                    <!-- Buchungen kommen hier hin -->
                 </ul>
             </section>
         </main>
@@ -161,7 +119,7 @@
                 <li><a href="#">Datenschutz</a></li>
             </ul>
         </footer>
-        <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
         <script src="/scripts/bookings.js"></script>
+        <script src="/scripts/main.js"></script>
     </body>
 </html>

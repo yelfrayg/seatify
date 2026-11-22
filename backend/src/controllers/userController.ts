@@ -1,5 +1,5 @@
 import {  Request, Response } from 'express';
-import { saveUser, checkExistence } from '../services/userService';
+import { saveUser, checkExistence, getBookingsByUserId } from '../services/userService';
 
 export const register = async (req: Request, res: Response) => {
     try {
@@ -25,5 +25,18 @@ export const login = async (req: Request, res: Response) => {
         return res.status(200).json(loginTry.data);
     } catch (error) {
         return res.status(500).json({ error: error });
+    }
+}
+
+export async function fetchBookings(req: Request, res: Response) {
+    try {
+        const { userId } = req.params;
+        const bookings = await getBookingsByUserId(userId as string);
+        if (!bookings.success) {
+            return res.status(404).json({ error: bookings.error });
+        }
+        return res.status(200).json(bookings.data);
+    } catch (error) {
+        return res.status(500).json({ error: "Error fetching bookings" });
     }
 }

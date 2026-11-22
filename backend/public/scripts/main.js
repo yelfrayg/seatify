@@ -106,6 +106,7 @@ async function handleLogin(event) {
                 loginButton.disabled = false;
                 loginButton.textContent = "Login";
                 localStorage.setItem("userId", data.id);
+                localStorage.setItem("jwtToken", data.token);
                 localStorage.setItem("userName", data.firstName + " " + data.lastName);
                 const userNameElement = document.getElementById("user-name");
                 userNameElement.textContent = localStorage.getItem("userName");
@@ -124,6 +125,7 @@ function handleLogout(event) {
     event.preventDefault();
     localStorage.removeItem("userId");
     localStorage.removeItem("userName");
+    localStorage.removeItem("jwtToken");
     document.getElementById("logout").style.display = "none";
     document.getElementById("login").style.display = "flex";
     document.getElementById("register").style.display = "none";
@@ -135,7 +137,7 @@ document.addEventListener("DOMContentLoaded", async _ => {
 
     const loginForm = document.getElementById("login");
     loginForm.addEventListener("submit", handleLogin);
-    if (localStorage.getItem("userId") && localStorage.getItem("userName")) {
+    if (localStorage.getItem("userId") && localStorage.getItem("userName") && localStorage.getItem("jwtToken")) {
         const userNameElement = document.getElementById("user-name");
         userNameElement.textContent = localStorage.getItem("userName");
         document.getElementById("login").style.display = "none";
