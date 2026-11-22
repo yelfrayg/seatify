@@ -1,4 +1,3 @@
-
 document.addEventListener('DOMContentLoaded', async () => {
     await getUserFlights()
 });
@@ -78,16 +77,16 @@ function createBookingCard(booking) {
         </div>
         <div class="booking-route">
             <div class="booking-airport">
-                <strong>FRA</strong>
-                <span>Frankfurt</span>
+                <strong>${booking.flight.startIATA}</strong>
+                <span>${booking.flight.startFull}</span>
             </div>
             <div class="booking-line">
                 <span>${booking.flightId}</span>
                 <i></i>
             </div>
             <div class="booking-airport booking-airport-arrival">
-                <strong>ARN</strong>
-                <span>Stockholm</span>
+                <strong>${booking.flight.endIATA}</strong>
+                <span>${booking.flight.endFull}</span>
             </div>
         </div>
         <div class="booking-card-footer">
