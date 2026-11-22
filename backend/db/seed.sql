@@ -60,6 +60,15 @@ INSERT INTO seats (id, flight_id, seat_number, status, version, user_id) VALUES
 ('59', 'LH400', '10E', 'FREE', 0, NULL),
 ('60', 'LH400', '10F', 'FREE', 0, NULL);
 
+INSERT INTO flights (id, flight_number, start_short, end_short, start_full, end_full, departure_time, arrival_time) VALUES
+('LH400', 'LH400', 'FRA', 'JFK', 'Frankfurt Airport', 'John F. Kennedy International Airport', '2024-06-01 10:00:00', '2024-06-01 14:00:00'),
+('LH401', 'LH401', 'JFK', 'FRA', 'John F. Kennedy International Airport', 'Frankfurt Airport', '2024-06-02 16:00:00', '2024-06-02 20:00:00'),
+('LH402', 'LH402', 'FRA', 'LAX', 'Frankfurt Airport', 'Los Angeles International Airport', '2024-06-03 09:00:00', '2024-06-03 13:00:00'),
+('LH403', 'LH403', 'LAX', 'FRA', 'Los Angeles International Airport', 'Frankfurt Airport', '2024-06-04 15:00:00', '2024-06-04 19:00:00'),
+('LH406', 'LH406', 'FRA', 'MIA', 'Frankfurt Airport', 'Miami International Airport', '2024-06-07 12:00:00', '2024-06-07 16:00:00'),
+('LH407', 'LH407', 'MIA', 'FRA', 'Miami International Airport', 'Frankfurt Airport', '2024-06-08 18:00:00', '2024-06-08 22:00:00'),
+('LH408', 'LH408', 'FRA', 'SEA', 'Frankfurt Airport', 'Seattle-Tacoma International Airport', '2024-06-09 13:00:00', '2024-06-09 17:00:00'),
+('LH409', 'LH409', 'SEA', 'FRA', 'Seattle-Tacoma International Airport', 'Frankfurt Airport', '2024-06-10 19:00:00', '2024-06-10 23:00:00');
 -- INSERT INTO idempotency_keys (id, key_value) VALUES
 -- ('1', 'fsx2m2n4'),
 -- ('2', 'g7h8j9k0'),

@@ -4,6 +4,10 @@
   "target": "postgres",
   "profileHash": "3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2",
   "roots": {
+    "flights": {
+      "model": "Flight",
+      "namespace": "public"
+    },
     "idempotency_keys": {
       "model": "IdempotentKey",
       "namespace": "public"
@@ -21,6 +25,119 @@
     "namespaces": {
       "public": {
         "models": {
+          "Flight": {
+            "fields": {
+              "arrivalTime": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamp-string@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "departureTime": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamp-string@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "endFull": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "endIATA": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "flightNumber": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "startFull": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "startIATA": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "seats": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "flightId"
+                  ]
+                },
+                "to": {
+                  "model": "Seat",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "arrivalTime": {
+                  "column": "arrival_time"
+                },
+                "departureTime": {
+                  "column": "departure_time"
+                },
+                "endFull": {
+                  "column": "end_full"
+                },
+                "endIATA": {
+                  "column": "end_short"
+                },
+                "flightNumber": {
+                  "column": "flight_number"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "startFull": {
+                  "column": "start_full"
+                },
+                "startIATA": {
+                  "column": "start_short"
+                }
+              },
+              "namespaceId": "public",
+              "table": "flights"
+            }
+          },
           "IdempotentKey": {
             "fields": {
               "createdAt": {
@@ -131,6 +248,22 @@
               }
             },
             "relations": {
+              "flight": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "flightId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Flight",
+                  "namespace": "public"
+                }
+              },
               "user": {
                 "cardinality": "N:1",
                 "nullable": true,
@@ -262,6 +395,64 @@
       "public": {
         "entries": {
           "table": {
+            "flights": {
+              "columns": {
+                "arrival_time": {
+                  "codecId": "pg/timestamp-string@1",
+                  "dataType": "pg/timestamp",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "departure_time": {
+                  "codecId": "pg/timestamp-string@1",
+                  "dataType": "pg/timestamp",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "end_full": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "end_short": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "flight_number": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "start_full": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "start_short": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "idempotency_keys": {
               "columns": {
                 "created_at": {
@@ -414,7 +605,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "4e69990cd337402e90732f05ae828d977085461c90a404f153ba16de914de44e"
+    "storageHash": "c3882ad1b32cc3e4677e953c8c10b3b27e064dc5080db99f1da8d743db1112fc"
   },
   "capabilities": {
     "postgres": {

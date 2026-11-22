@@ -1,5 +1,5 @@
 CREATE TABLE seats (
-    id VARCHAR(50) PRIMARY KEY,
+    id VARCHAR(50) NOT NULL,
     flight_id VARCHAR(50) NOT NULL,
     seat_number VARCHAR(5) NOT NULL,
     status VARCHAR(20) NOT NULL DEFAULT 'FREE' CHECK (status IN ('FREE', 'RESERVED', 'TAKEN')),
@@ -22,3 +22,22 @@ CREATE TABLE idempotency_keys (
     response JSON NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE TABLE flights (
+    id TEXT PRIMARY KEY,
+    flight_number TEXT NOT NULL,
+    start_short TEXT NOT NULL,
+    end_short TEXT NOT NULL,
+    start_full TEXT NOT NULL,
+    end_full TEXT NOT NULL,
+    departure_time TIMESTAMP(3) NOT NULL,
+    arrival_time TIMESTAMP(3) NOT NULL
+);
+
+ALTER TABLE seats
+ADD CONSTRAINT seats_flight_id_fkey
+FOREIGN KEY (flight_id)
+REFERENCES flights(id)
+ON DELETE RESTRICT
+ON UPDATE CASCADE;
+

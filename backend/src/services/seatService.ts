@@ -10,7 +10,20 @@ export async function getSeatsService(
 ): Promise<ServiceResponse<any[]>> {
     try {
         // Alle Sitzplätze, aber ohne die userId, um die Privatsphäre der Benutzer zu schützen
-        const seats = await db.orm.public.Seat.where({
+        const seats = await db.orm.public.Seat
+        .include("flight", (flight) =>
+            flight.select(
+                "id",
+                "flightNumber",
+                "startIATA",
+                "endIATA",
+                "startFull",
+                "endFull",
+                "departureTime",
+                "arrivalTime",
+            )
+        )
+        .where({
             flightId: flightId,
         })
         .select("id", "flightId", "seatNumber", "status", "version")
@@ -114,6 +127,18 @@ export async function getSeatByIdService(
                 flightId: flightId,
                 id: seatIdentifier,
             })
+            .include("flight", (flight) =>
+                flight.select(
+                    "id",
+                    "flightNumber",
+                    "startIATA",
+                    "endIATA",
+                    "startFull",
+                    "endFull",
+                    "departureTime",
+                    "arrivalTime",
+                )
+            )
             .first();
 
         if (!seat) {
@@ -122,6 +147,18 @@ export async function getSeatByIdService(
                     flightId: flightId,
                     seatNumber: seatIdentifier,
                 })
+                .include("flight", (flight) =>
+                    flight.select(
+                        "id",
+                        "flightNumber",
+                        "startIATA",
+                        "endIATA",
+                        "startFull",
+                        "endFull",
+                        "departureTime",
+                        "arrivalTime",
+                    )
+                )
                 .first();
         }
         if (!seat) {

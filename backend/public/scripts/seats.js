@@ -33,9 +33,17 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     seatsContainer.replaceChildren();
-    seatsData.sort((a, b) => a.id - b.id);
+    seatsData.sort((a, b) => {
+        const rowA = Number.parseInt(a.seatNumber, 10);
+        const rowB = Number.parseInt(b.seatNumber, 10);
+        if (rowA !== rowB) {
+            return rowA - rowB;
+        }
+        return a.seatNumber.localeCompare(b.seatNumber);
+    });
     console.table(seatsData);
-    seatsData.forEach((seat, index) => {
+    console.log('Table for flight: ', seatsData[0].flight);
+    seatsData.forEach((seat) => {
         const seatElement = document.createElement('div');
         seatElement.classList.add('seat');
 
@@ -121,7 +129,8 @@ document.addEventListener("DOMContentLoaded", async () => {
             })
         })
 
-        if (index % 6 === 3) {
+        const seatLetter = seat.seatNumber.replace(/^\d+/, '');
+        if (seatLetter === 'D') {
             const rowBreak = document.createElement('div');
             rowBreak.classList.add('aisle');
             seatsContainer.appendChild(rowBreak);

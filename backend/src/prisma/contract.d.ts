@@ -23,7 +23,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'4e69990cd337402e90732f05ae828d977085461c90a404f153ba16de914de44e'>;
+  StorageHashBase<'c3882ad1b32cc3e4677e953c8c10b3b27e064dc5080db99f1da8d743db1112fc'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
@@ -308,6 +308,18 @@ export type StorageColumnInputTypes = ColumnTypesFromStorage<
 >;
 
 export namespace Models {
+  export type public_Flight = {
+    arrivalTime: FieldOutputTypes['public']['Flight']['arrivalTime'];
+    departureTime: FieldOutputTypes['public']['Flight']['departureTime'];
+    endFull: FieldOutputTypes['public']['Flight']['endFull'];
+    endIATA: FieldOutputTypes['public']['Flight']['endIATA'];
+    flightNumber: FieldOutputTypes['public']['Flight']['flightNumber'];
+    id: FieldOutputTypes['public']['Flight']['id'];
+    startFull: FieldOutputTypes['public']['Flight']['startFull'];
+    startIATA: FieldOutputTypes['public']['Flight']['startIATA'];
+    seats: public_Seat[];
+    readonly [RelationKeys]?: 'seats';
+  };
   export type public_IdempotentKey = {
     createdAt: FieldOutputTypes['public']['IdempotentKey']['createdAt'];
     id: FieldOutputTypes['public']['IdempotentKey']['id'];
@@ -323,8 +335,9 @@ export namespace Models {
     status: FieldOutputTypes['public']['Seat']['status'];
     userId: FieldOutputTypes['public']['Seat']['userId'];
     version: FieldOutputTypes['public']['Seat']['version'];
+    flight: public_Flight;
     user: public_User | null;
-    readonly [RelationKeys]?: 'user';
+    readonly [RelationKeys]?: 'flight' | 'user';
   };
   export type public_User = {
     email: FieldOutputTypes['public']['User']['email'];
@@ -339,6 +352,7 @@ export namespace Models {
 
 export declare const models: {
   public: {
+    Flight: Models.public_Flight;
     IdempotentKey: Models.public_IdempotentKey;
     Seat: Models.public_Seat;
     User: Models.public_User;
@@ -363,6 +377,64 @@ type ContractBase = Omit<
         readonly kind: 'postgres-schema';
         readonly entries: {
           readonly table: {
+            readonly flights: {
+              columns: {
+                readonly arrival_time: {
+                  readonly dataType: 'pg/timestamp';
+                  readonly codecId: 'pg/timestamp-string@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly departure_time: {
+                  readonly dataType: 'pg/timestamp';
+                  readonly codecId: 'pg/timestamp-string@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly end_full: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly end_short: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly flight_number: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly start_full: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly start_short: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
             readonly idempotency_keys: {
               columns: {
                 readonly created_at: {
@@ -505,6 +577,7 @@ type ContractBase = Omit<
   readonly target: 'postgres';
   readonly targetFamily: 'sql';
   readonly roots: {
+    readonly flights: { readonly namespace: 'public' & NamespaceId; readonly model: 'Flight' };
     readonly idempotency_keys: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'IdempotentKey';
@@ -516,6 +589,74 @@ type ContractBase = Omit<
     readonly namespaces: {
       readonly public: {
         readonly models: {
+          readonly Flight: {
+            readonly fields: {
+              readonly arrivalTime: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamp-string@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly departureTime: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamp-string@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly endFull: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly endIATA: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly flightNumber: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly startFull: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly startIATA: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly seats: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Seat' };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['flightId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'flights';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly arrivalTime: { readonly column: 'arrival_time' };
+                readonly departureTime: { readonly column: 'departure_time' };
+                readonly endFull: { readonly column: 'end_full' };
+                readonly endIATA: { readonly column: 'end_short' };
+                readonly flightNumber: { readonly column: 'flight_number' };
+                readonly id: { readonly column: 'id' };
+                readonly startFull: { readonly column: 'start_full' };
+                readonly startIATA: { readonly column: 'start_short' };
+              };
+            };
+          };
           readonly IdempotentKey: {
             readonly fields: {
               readonly createdAt: {
@@ -587,6 +728,18 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly flight: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Flight';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['flightId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
               readonly user: {
                 readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
                 readonly cardinality: 'N:1';

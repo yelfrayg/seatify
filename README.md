@@ -197,6 +197,20 @@ HASH_SECRET_256="replace-with-a-long-random-secret"
 
 Create the tables and sample seats with [`backend/db/schema.sql`](backend/db/schema.sql) and [`backend/db/seed.sql`](backend/db/seed.sql).
 
+To create all 60 seats (`1A` through `10F`) for every existing flight in the
+`flights` table, run:
+
+```powershell
+.\backend\db\seed-seats.ps1
+```
+
+The script uses the `flights-db` Docker container by default. You can override
+the container, database, or PostgreSQL user when needed:
+
+```powershell
+.\backend\db\seed-seats.ps1 -Container flights-db -Database flights -User postgres
+```
+
 The application will be available at <http://localhost:3000>.
 
 ## Project structure

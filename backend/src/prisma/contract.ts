@@ -43,6 +43,19 @@ export const contract = defineContract(
             },
         }).sql({ table: "idempotency_keys" });
 
+        const Flight = model("Flight", {
+            fields: {
+                id: field.column(type.String()).id(),
+                flightNumber: field.column(type.String()).column("flight_number"),
+                startIATA: field.column(type.String()).column("start_short"),
+                endIATA: field.column(type.String()).column("end_short"),
+                startFull: field.column(type.String()).column("start_full"),
+                endFull: field.column(type.String()).column("end_full"),
+                departureTime: field.column(type.TimestampString(3)).column("departure_time"),
+                arrivalTime: field.column(type.TimestampString(3)).column("arrival_time"),
+            },
+        }).sql({ table: "flights" });
+
         return {
             models: {
                 Seat: Seat.relations({
@@ -51,10 +64,18 @@ export const contract = defineContract(
                         to: "id",
                         optional: true,
                     }),
+                    flight: rel.belongsTo(Flight, {
+                        from: "flightId",
+                        to: "id",
+                    }),
                 }),
                 User: User.relations({
                     seats: rel.hasMany(Seat, { by: "userId" }),
                 }),
+                Flight: Flight.relations({
+                    seats: rel.hasMany(Seat, { by: "flightId" }),
+                }),
+
                 IdempotentKey,
             },
         };
