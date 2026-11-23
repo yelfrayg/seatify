@@ -17,7 +17,7 @@ export const contract = defineContract(
 
         const Seat = model("Seat", {
             fields: {
-                id: field.column(type.String()).id(),
+                id: field.column(type.String()).id().onCreate(gen.uuid()),
                 flightId: field.column(type.String()).column("flight_id"),
                 seatNumber: field.column(type.String()).column("seat_number"),
                 status: field.column(type.String()).default("FREE").column("status"),

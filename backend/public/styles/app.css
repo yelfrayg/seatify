@@ -93,8 +93,7 @@ ul {
     top: anchor(bottom);
     right: anchor(right);
     margin-block-start: 1rem;
-    border: none;
-    box-shadow: 0 0 1rem rgba(0, 0, 0, 0.25);
+    border: 1px solid black;
 
     position-anchor: --account-btn;
 
@@ -164,8 +163,8 @@ a:focus-visible {
     width: 10vw;
     min-width: 300px;
     background: white;
-    box-shadow: 0 0 1rem rgba(0, 0, 0, 0.25);
-
+    border: 1px solid black;
+    
     position-anchor: --flights-link;
 
     .message {

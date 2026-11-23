@@ -4,29 +4,31 @@ const selectedSeatId = pathSegments[2];
 
 const bookingSummary = document.querySelector('.booking-summary')
 
+export function formatTime(timestamp) {
+    return new Date(timestamp).toLocaleString("de-DE", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+    })
+}
+
+export function getTimeDifference(start, end) {
+    const startTime = new Date(start).getTime();
+    const endTime = new Date(end).getTime();
+
+    const diffMinutes = Math.abs(endTime - startTime) / 60000;
+
+    const hours = Math.floor(diffMinutes / 60);
+    const minutes = Math.floor(diffMinutes % 60);
+
+    return `${String(hours)}h ${String(minutes).padStart(2)}min`;
+}
 
 document.addEventListener("DOMContentLoaded", async _ => {
-    function formatTime(timestamp) {
-        return new Date(timestamp).toLocaleString("de-DE", {
-            day: "2-digit",
-            month: "2-digit",
-            year: "numeric",
-            hour: "2-digit",
-            minute: "2-digit",
-        })
-    }
 
-    function getTimeDifference(start, end) {
-        const startTime = new Date(start).getTime();
-        const endTime = new Date(end).getTime();
 
-        const diffMinutes = Math.abs(endTime - startTime) / 60000;
-
-        const hours = Math.floor(diffMinutes / 60);
-        const minutes = Math.floor(diffMinutes % 60);
-
-        return `${String(hours)}h ${String(minutes).padStart(2)}min`;
-    }
 
 
     async function loadSelectedSeat() {
@@ -76,7 +78,7 @@ document.addEventListener("DOMContentLoaded", async _ => {
                         </div>
                         <div class="summary-item">
                             <span>Date</span>
-                            <strong id="flight-date">To be confirmed</strong>
+                            <strong id="flight-date">${formatTime(seat.flight.departureTime)}</strong>
                         </div>
                         <div class="summary-item">
                             <span>Seat</span>

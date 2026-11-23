@@ -237,10 +237,3 @@ export async function bookSeatService(
         }
     }
 }
-
-// module.exports = {
-//     getSeatsService,
-//     reserveSeatService,
-//     getSeatByIdService,
-//     bookSeatService,
-// };

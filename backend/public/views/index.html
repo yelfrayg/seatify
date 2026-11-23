@@ -8,7 +8,7 @@
     </head>
     <body>
         <header>
-            <div class="logo">the traveller</div>
+            <div class="logo"><a href = "/">the traveller</a></div>
             <ul class="nav-links">
                 <li><a href="/bookings">My travel information</a></li>
                 <li>
@@ -86,17 +86,21 @@
                             type="text"
                             id="origin"
                             name="origin"
-                            value="FRA"
-                            disabled
+                            list="origin-routes"
+                            autocomplete="off"
+                            placeholder="Select origin"
                         />
                         <label for="destination">Destination:</label>
                         <input
                             type="text"
                             id="destination"
                             name="destination"
-                            value="JFK"
-                            disabled
+                            list="destination-routes"
+                            autocomplete="off"
+                            placeholder="Select destination"
                         />
+                        <datalist id="origin-routes"></datalist>
+                        <datalist id="destination-routes"></datalist>
                         <label for="date">Date:</label>
                         <input type="date" id="date" name="date" required />
                         <button type="submit">Search</button>
@@ -107,10 +111,11 @@
         <footer>
             <ul>
                 <li><a href="#">Contact</a></li>
-                <li><a href="#">Impressum</a></li>
-                <li><a href="#">Datenschutz</a></li>
+                <li><a href="#">Imprint</a></li>
+                <li><a href="#">Privacy</a></li>
             </ul>
         </footer>
         <script src="/scripts/main.js"></script>
+        <script type="module" src="/scripts/enterFlights.js"></script>
     </body>
 </html>

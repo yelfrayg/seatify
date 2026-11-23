@@ -68,7 +68,27 @@ INSERT INTO flights (id, flight_number, start_short, end_short, start_full, end_
 ('LH406', 'LH406', 'FRA', 'MIA', 'Frankfurt Airport', 'Miami International Airport', '2024-06-07 12:00:00', '2024-06-07 16:00:00'),
 ('LH407', 'LH407', 'MIA', 'FRA', 'Miami International Airport', 'Frankfurt Airport', '2024-06-08 18:00:00', '2024-06-08 22:00:00'),
 ('LH408', 'LH408', 'FRA', 'SEA', 'Frankfurt Airport', 'Seattle-Tacoma International Airport', '2024-06-09 13:00:00', '2024-06-09 17:00:00'),
-('LH409', 'LH409', 'SEA', 'FRA', 'Seattle-Tacoma International Airport', 'Frankfurt Airport', '2024-06-10 19:00:00', '2024-06-10 23:00:00');
+('LH409', 'LH409', 'SEA', 'FRA', 'Seattle-Tacoma International Airport', 'Frankfurt Airport', '2024-06-10 19:00:00', '2024-06-10 23:00:00'),
+('LH410', 'LH410', 'FRA', 'JFK', 'Frankfurt Airport', 'John F. Kennedy International Airport', '2024-06-01 16:30:00', '2024-06-01 20:30:00'),
+('LH411', 'LH411', 'FRA', 'JFK', 'Frankfurt Airport', 'John F. Kennedy International Airport', '2024-06-01 20:00:00', '2024-06-02 00:00:00'),
+('LH412', 'LH412', 'FRA', 'JFK', 'Frankfurt Airport', 'John F. Kennedy International Airport', '2024-06-02 08:30:00', '2024-06-02 12:30:00');
+
+INSERT INTO seats (id, flight_id, seat_number, status, version, user_id)
+SELECT
+    flight_id || '-' || seat_number,
+    flight_id,
+    seat_number,
+    'FREE',
+    0,
+    NULL
+FROM (
+    SELECT 'LH410' AS flight_id
+    UNION ALL SELECT 'LH411'
+    UNION ALL SELECT 'LH412'
+) flights
+CROSS JOIN generate_series(1, 10) AS row_number
+CROSS JOIN unnest(ARRAY['A', 'B', 'C', 'D', 'E', 'F']) AS seat_letter
+CROSS JOIN LATERAL (SELECT row_number::TEXT || seat_letter::TEXT AS seat_number) AS seat;
 -- INSERT INTO idempotency_keys (id, key_value) VALUES
 -- ('1', 'fsx2m2n4'),
 -- ('2', 'g7h8j9k0'),

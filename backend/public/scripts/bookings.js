@@ -1,3 +1,5 @@
+import { formatTime, getTimeDifference } from './summary.js';
+
 document.addEventListener('DOMContentLoaded', async () => {
     await getUserFlights()
 });
@@ -30,7 +32,7 @@ async function getUserFlights() {
         switch (bookings.length) {
             case 0:
                 bookingCounter.textContent = 'No bookings yet';
-                listContainer.innerHTML = '<p class="error-message">No bookings found.</p>';
+                listContainer.innerHTML = '<li class="reservation-empty">No purchased seats found.</li>';
                 break;
             case 1:
                 bookingCounter.textContent = '1 booking';
@@ -73,7 +75,7 @@ function createBookingCard(booking) {
     card.innerHTML = `
         <div class="booking-card-header">
             <span class="booking-status">${isReservation ? 'Reserved' : 'Purchased'}</span>
-            <span class="booking-reference">${booking.flightId}</span>
+            <span class="booking-reference">${booking.id}</span>
         </div>
         <div class="booking-route">
             <div class="booking-airport">
@@ -81,7 +83,7 @@ function createBookingCard(booking) {
                 <span>${booking.flight.startFull}</span>
             </div>
             <div class="booking-line">
-                <span>${booking.flightId}</span>
+                <span>${getTimeDifference(booking.flight.departureTime, booking.flight.arrivalTime)}</span>
                 <i></i>
             </div>
             <div class="booking-airport booking-airport-arrival">

@@ -113,7 +113,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                     warningsList.innerHTML = '';
                     const warningMessage = document.createElement('li');
                     warningMessage.classList.add('warning-message');
-                    warningMessage.textContent = data.error || 'Failed to reserve seat. Please try again.';
+                    warningMessage.textContent = data.error.error || 'Failed to reserve seat. Please try again.';
                     warningsList.appendChild(warningMessage);
                     requestAnimationFrame(() => {
                         warningMessage.classList.add('show');

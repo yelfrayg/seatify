@@ -24,7 +24,8 @@ import type {
 
 export type StorageHash =
   StorageHashBase<'c3882ad1b32cc3e4677e953c8c10b3b27e064dc5080db99f1da8d743db1112fc'>;
-export type ExecutionHash = ExecutionHashBase<string>;
+export type ExecutionHash =
+  ExecutionHashBase<'be7a7e0262753166b6cfcd3dea2d01cd4fb80332e2dac996cf053ec819bc20c8'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -841,6 +842,21 @@ type ContractBase = Omit<
     };
   };
   readonly extensions: {};
+  readonly execution: {
+    readonly executionHash: ExecutionHash;
+    readonly mutations: {
+      readonly defaults: readonly [
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'seats';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+      ];
+    };
+  };
   readonly meta: {};
   readonly profileHash: ProfileHash;
 };
