@@ -40,7 +40,7 @@ async function handleFlightRoutes() {
 
                 destinationList.replaceChildren();
 
-                
+
 
                 if (!destinations) {
                     return;
@@ -71,4 +71,26 @@ async function handleFlightRoutes() {
 
 document.addEventListener("DOMContentLoaded", async () => {
     await handleFlightRoutes();
+
+    const dateInput = document.getElementById("date");
+    const today = new Date().toISOString().split("T")[0];
+    dateInput.setAttribute("min", today);
+    dateInput.value = today;
+
+    const form = document.querySelector(".route-form");
+    console.log("Form element:", form);
+    form.addEventListener("submit", event => {event.preventDefault()});
+    form.addEventListener("submit", event => {
+        event.preventDefault();
+        const origin = document.getElementById("origin").value.trim().toUpperCase();
+        const destination = document.getElementById("destination").value.trim().toUpperCase();
+        const date = document.getElementById("date").value;
+        console.log(`Form submitted with origin: ${origin}, destination: ${destination}, date: ${date}`);
+        if (origin != "" && destination != "" && date != "") {
+            window.location = `/flights?origin=${origin}&destination=${destination}&date=${date}`;
+        } else {
+            alert("Please fill in all fields.");
+            return;
+        }
+    });
 })

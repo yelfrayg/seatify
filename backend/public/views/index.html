@@ -89,6 +89,7 @@
                             list="origin-routes"
                             autocomplete="off"
                             placeholder="Select origin"
+                            required
                         />
                         <label for="destination">Destination:</label>
                         <input
@@ -98,11 +99,12 @@
                             list="destination-routes"
                             autocomplete="off"
                             placeholder="Select destination"
+                            required
                         />
                         <datalist id="origin-routes"></datalist>
                         <datalist id="destination-routes"></datalist>
                         <label for="date">Date:</label>
-                        <input type="date" id="date" name="date" required />
+                        <input type="date" id="date" name="date" value="" required />
                         <button type="submit">Search</button>
                     </form>
                 </article>

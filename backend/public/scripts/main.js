@@ -1,23 +1,3 @@
-function handleDate() {
-    const dateInput = document.getElementById("date");
-    if (!dateInput) {
-        return;
-    }
-
-    const today = new Date();
-    dateInput.valueAsDate = today;
-}
-
-function handleRouteFormSubmit(event) {
-    event.preventDefault();
-    const origin = document.getElementById("origin").value;
-    const destination = document.getElementById("destination").value;
-    const date = document.getElementById("date").value;
-
-    console.log(`Origin: ${origin}, Destination: ${destination}, Date: ${date}.`);
-    window.location.href = `/flights?origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(destination)}&date=${encodeURIComponent(date)}`;
-}
-
 function switchToRegister() {
     console.log("Switching to register form");
     const loginForm = document.getElementById("login");
@@ -144,7 +124,6 @@ document.addEventListener("DOMContentLoaded", async _ => {
         document.getElementById("register").style.display = "none";
         document.getElementById("logout").style.display = "flex";
     }
-    handleDate();
 
     const logoutForm = document.getElementById("logout");
     logoutForm.addEventListener("submit", handleLogout);
@@ -154,12 +133,4 @@ document.addEventListener("DOMContentLoaded", async _ => {
 
     const switchToLoginButton = document.getElementById("switch-to-login");
     switchToLoginButton.addEventListener("click", switchToLogin);
-
-    const submitButton = document.querySelector(".route-form button[type='submit']");
-    if (submitButton) {
-        submitButton.addEventListener("click", event => {
-            event.preventDefault();
-            handleRouteFormSubmit(event)
-        });
-    }
 })
