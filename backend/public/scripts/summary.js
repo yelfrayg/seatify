@@ -51,7 +51,7 @@ document.addEventListener("DOMContentLoaded", async _ => {
                             <span class="summary-kicker">Your itinerary</span>
                             <h2>Booking Summary</h2>
                         </div>
-                        <span class="summary-status">Seat reserved</span>
+                        <span class="summary-status">${seat.status == 'TAKEN' ? 'Seat purchased' : 'Seat reserved'}</span>
                     </div>
 
                     <div class="flight-route">
@@ -95,9 +95,15 @@ document.addEventListener("DOMContentLoaded", async _ => {
                             <span>Total fare</span>
                             <strong>120,15 €<span id="seat-price"></span></strong>
                         </div>
-                        <button id="confirm-booking">Confirm Booking</button>
+                        <div class="summary-actions">
+                            ${seat.status == 'TAKEN' ? 
+                                `<button id="cancel-reservation">Cancel Booking</button>` : 
+                                `<button id="cancel-reservation">Cancel Reservation</button>
+                                <button id="confirm-booking">Confirm Booking</button>`
+                            }
+                        </div>
                     </div>
-        `;
+            `;
 
             const selectedSeatElement = document.getElementById('seat-number');
             const selectedFlightElement = document.getElementById('flight-id');
@@ -109,6 +115,7 @@ document.addEventListener("DOMContentLoaded", async _ => {
             }
 
             await setUpBookingConfirmation()
+            await cancelReservation()
         }
     }
 
@@ -117,6 +124,8 @@ document.addEventListener("DOMContentLoaded", async _ => {
     async function setUpBookingConfirmation() {
         if (selectedFlightId && selectedSeatId) {
             const bookingBtn = document.getElementById('confirm-booking');
+            const cancelBtn = document.getElementById('cancel-reservation');
+
             if (!bookingBtn) {
                 console.error('Confirm booking button could not be found.');
                 return;
@@ -139,6 +148,7 @@ document.addEventListener("DOMContentLoaded", async _ => {
                 console.log(data);
                 if (data.success) {
                     setTimeout(() => {
+                        cancelBtn.style.display = 'none';
                         bookingBtn.innerHTML = `Booking confirmed!`;
                         bookingBtn.style.backgroundColor = 'green';
                         const ticketInfo = document.getElementById('ticket-info');
@@ -148,4 +158,43 @@ document.addEventListener("DOMContentLoaded", async _ => {
             })
         }
     }
+
+    async function cancelReservation() {
+        if (selectedFlightId && selectedSeatId) {
+            const cancelBtn = document.getElementById('cancel-reservation');
+            const bookingButton = document.getElementById('confirm-booking');
+            if (!cancelBtn) {
+                console.error('Cancel reservation button could not be found.');
+                return;
+            }
+            cancelBtn.addEventListener('click', async () => {
+                cancelBtn.textContent = 'Canceling...';
+                console.log(`Canceling reservation for seat ID ${selectedSeatId} and flight ${selectedFlightId}`);
+
+                const response = await fetch(`/api/seats/cancel/${selectedFlightId}/${selectedSeatId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Idempotency-Key': localStorage.getItem('idempotencyKey') || '',
+                        'User-Id': localStorage.getItem('userId') || '',
+                        'Authorization': `Bearer ${localStorage.getItem('jwtToken') || ''}`,
+                    },
+                });
+                const data = await response.json();
+                console.log(data);
+                if (data.success) {
+                    setTimeout(() => {
+                        cancelBtn.innerHTML = `Reservation canceled!`;
+                        cancelBtn.style.backgroundColor = 'red';
+                        bookingButton.style.display = 'none';
+                    }, 2000);
+                    return setTimeout(() => {
+                        window.location.href = '/bookings';
+                    }, 4000);
+                }
+            });
+        }
+    }
+
+
 })

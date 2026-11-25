@@ -4,6 +4,7 @@ import {
     reserveSeatService,
     getSeatByIdService,
     bookSeatService,
+    cancelReservationService,
 } from "../services/seatService";
 
 export const getSeats = async (req: Request, res: Response) => {
@@ -67,3 +68,22 @@ export const bookSeat = async (req: Request, res: Response) => {
         res.status(500).json({ error: "Error booking seat" });
     }
 };
+
+export async function cancelReservation(req: Request, res: Response) {
+    try {
+        const userId = req.header("User-Id");
+        const { flightId, seatId } = req.params;
+        const cancel = await cancelReservationService(
+            userId as string,
+            flightId as string,
+            seatId as string,
+        );
+        if (!cancel.success) {
+            return res.status(409).json({ error: cancel.error });
+        }
+        res.status(200).json(cancel);
+    }
+    catch (error) {
+        res.status(500).json({ error: "Error canceling reservation" });
+    }
+}

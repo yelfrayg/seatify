@@ -237,3 +237,38 @@ export async function bookSeatService(
         }
     }
 }
+
+export async function cancelReservationService(
+    userId: string,
+    flightId: string,
+    seatIdentifier: string
+): Promise<ServiceResponse<any>> {
+    try {
+        const cancelledSeat = await db.orm.public.Seat.where({
+            flightId: flightId,
+            userId: userId,
+            id: seatIdentifier,
+        })
+        .update({
+            status: "FREE" as SeatStatus,
+            userId: null,
+            reservedAt: null,
+        });
+
+        if (!cancelledSeat) {
+            return {
+                success: false,
+                error: "Error canceling reservation",
+            };
+        }
+        return {
+            success: true,
+            data: cancelledSeat,
+        };
+    } catch (error) {
+        return {
+            success: false,
+            error: "Error canceling reservation",
+        };
+    }
+}
