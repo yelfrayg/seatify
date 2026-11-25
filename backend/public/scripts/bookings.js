@@ -18,6 +18,7 @@ async function getUserFlights() {
             headers: {
                 'Content-Type': 'application/json',
                 'Authorization': `Bearer ${jwtToken}`,
+                'User-Id': userId || ''
             },
         })
         const data = await response.json();
