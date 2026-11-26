@@ -23,9 +23,9 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'c3882ad1b32cc3e4677e953c8c10b3b27e064dc5080db99f1da8d743db1112fc'>;
+  StorageHashBase<'6f03cce422da79816919bc956fbd3105e6e30e6b4203b831c0183f2cf25c43bf'>;
 export type ExecutionHash =
-  ExecutionHashBase<'be7a7e0262753166b6cfcd3dea2d01cd4fb80332e2dac996cf053ec819bc20c8'>;
+  ExecutionHashBase<'44c015800cb0966317b503eadbb5fc1ec5ef3f74358396e2382cf67fd0fece5d'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -322,11 +322,16 @@ export namespace Models {
     readonly [RelationKeys]?: 'seats';
   };
   export type public_IdempotentKey = {
-    createdAt: FieldOutputTypes['public']['IdempotentKey']['createdAt'];
+    created_at: FieldOutputTypes['public']['IdempotentKey']['created_at'];
+    expires_at: FieldOutputTypes['public']['IdempotentKey']['expires_at'];
     id: FieldOutputTypes['public']['IdempotentKey']['id'];
-    key: FieldOutputTypes['public']['IdempotentKey']['key'];
-    response: FieldOutputTypes['public']['IdempotentKey']['response'];
-    readonly [RelationKeys]?: never;
+    key_value: FieldOutputTypes['public']['IdempotentKey']['key_value'];
+    request_hash: FieldOutputTypes['public']['IdempotentKey']['request_hash'];
+    status: FieldOutputTypes['public']['IdempotentKey']['status'];
+    status_code: FieldOutputTypes['public']['IdempotentKey']['status_code'];
+    user_id: FieldOutputTypes['public']['IdempotentKey']['user_id'];
+    user: public_User;
+    readonly [RelationKeys]?: 'user';
   };
   export type public_Seat = {
     flightId: FieldOutputTypes['public']['Seat']['flightId'];
@@ -346,8 +351,9 @@ export namespace Models {
     id: FieldOutputTypes['public']['User']['id'];
     lastName: FieldOutputTypes['public']['User']['lastName'];
     passwordHash: FieldOutputTypes['public']['User']['passwordHash'];
+    idempotentKeys: public_IdempotentKey[];
     seats: public_Seat[];
-    readonly [RelationKeys]?: 'seats';
+    readonly [RelationKeys]?: 'idempotentKeys' | 'seats';
   };
 }
 
@@ -446,6 +452,13 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                   readonly many: false;
                 };
+                readonly expires_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
                 readonly id: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -458,16 +471,46 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
-                readonly response: {
-                  readonly dataType: 'pg/json';
-                  readonly codecId: 'pg/json@1';
+                readonly request_hash: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'processing'>;
+                  };
+                  readonly many: false;
+                };
+                readonly status_code: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly user_id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [{ readonly columns: readonly ['key_value'] }];
-              indexes: readonly [];
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'idx_user_key_e12c6aaa';
+                  readonly prefix: 'idx_user_key';
+                  readonly columns: readonly ['user_id', 'key_value'];
+                  readonly unique: true;
+                  readonly type: 'btree';
+                },
+              ];
               foreignKeys: readonly [];
             };
             readonly seats: {
@@ -660,7 +703,15 @@ type ContractBase = Omit<
           };
           readonly IdempotentKey: {
             readonly fields: {
-              readonly createdAt: {
+              readonly created_at: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly expires_at: {
                 readonly nullable: false;
                 readonly type: {
                   readonly kind: 'scalar';
@@ -672,24 +723,50 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
-              readonly key: {
+              readonly key_value: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
-              readonly response: {
+              readonly request_hash: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/json@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly status_code: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly user_id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['user_id'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
             readonly storage: {
               readonly table: 'idempotency_keys';
               readonly namespaceId: 'public';
               readonly fields: {
-                readonly createdAt: { readonly column: 'created_at' };
+                readonly created_at: { readonly column: 'created_at' };
+                readonly expires_at: { readonly column: 'expires_at' };
                 readonly id: { readonly column: 'id' };
-                readonly key: { readonly column: 'key_value' };
-                readonly response: { readonly column: 'response' };
+                readonly key_value: { readonly column: 'key_value' };
+                readonly request_hash: { readonly column: 'request_hash' };
+                readonly status: { readonly column: 'status' };
+                readonly status_code: { readonly column: 'status_code' };
+                readonly user_id: { readonly column: 'user_id' };
               };
             };
           };
@@ -789,6 +866,17 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly idempotentKeys: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'IdempotentKey';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['user_id'];
+                };
+              };
               readonly seats: {
                 readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Seat' };
                 readonly cardinality: '1:N';
@@ -846,6 +934,14 @@ type ContractBase = Omit<
     readonly executionHash: ExecutionHash;
     readonly mutations: {
       readonly defaults: readonly [
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'idempotency_keys';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
         {
           readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
           readonly ref: {

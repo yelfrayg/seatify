@@ -6,6 +6,7 @@ import {
     bookSeatService,
     cancelReservationService,
 } from "../services/seatService";
+import { buildRequestHash } from "../utils/idempotencyHelper";
 
 export const getSeats = async (req: Request, res: Response) => {
     try {
@@ -20,7 +21,8 @@ export const getSeats = async (req: Request, res: Response) => {
 
 export const reserveSeat = async (req: Request, res: Response) => {
     try {
-        const userId = req.header("User-Id"); // Assuming userId is sent in the request body
+        const userId = req.header("User-Id");
+        const idempotencyKey = req.header("Idempotency-Key");
         if (!userId) {
             return res.status(400).json({ error: "Login required in to reserve a seat." });
         }
@@ -32,15 +34,19 @@ export const reserveSeat = async (req: Request, res: Response) => {
         if (!selectSeat.success) {
             return res.status(404).json({ error: "Seat not found" });
         }
+
         const currentSeatVersion = selectSeat.data.version;
+        const requestHash = buildRequestHash(req);
         const reservedSeat = await reserveSeatService(
             userId as string,
             flightId as string,
             selectSeat.data.seatNumber,
             currentSeatVersion,
+            idempotencyKey as string,
+            requestHash,
         );
         if (!reservedSeat.success) {
-            return res.status(409).json({ error: reservedSeat });
+            return res.status(reservedSeat.statusCode || 500).json(reservedSeat.error || { error: "Error reserving seat" });
         }
         return res.status(200).json(reservedSeat);
     } catch (error) {

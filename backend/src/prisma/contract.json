@@ -140,7 +140,17 @@
           },
           "IdempotentKey": {
             "fields": {
-              "createdAt": {
+              "created_at": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "expires_at": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/timestamptz-date@1",
@@ -157,35 +167,85 @@
                   "kind": "scalar"
                 }
               },
-              "key": {
+              "key_value": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
               },
-              "response": {
+              "request_hash": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/json@1",
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "status_code": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "user_id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
               }
             },
-            "relations": {},
+            "relations": {
+              "user": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "user_id"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              }
+            },
             "storage": {
               "fields": {
-                "createdAt": {
+                "created_at": {
                   "column": "created_at"
+                },
+                "expires_at": {
+                  "column": "expires_at"
                 },
                 "id": {
                   "column": "id"
                 },
-                "key": {
+                "key_value": {
                   "column": "key_value"
                 },
-                "response": {
-                  "column": "response"
+                "request_hash": {
+                  "column": "request_hash"
+                },
+                "status": {
+                  "column": "status"
+                },
+                "status_code": {
+                  "column": "status_code"
+                },
+                "user_id": {
+                  "column": "user_id"
                 }
               },
               "namespaceId": "public",
@@ -348,6 +408,21 @@
               }
             },
             "relations": {
+              "idempotentKeys": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "user_id"
+                  ]
+                },
+                "to": {
+                  "model": "IdempotentKey",
+                  "namespace": "public"
+                }
+              },
               "seats": {
                 "cardinality": "1:N",
                 "on": {
@@ -467,6 +542,14 @@
                     "precision": 3
                   }
                 },
+                "expires_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
                 "id": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -477,26 +560,50 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
-                "response": {
-                  "codecId": "pg/json@1",
-                  "dataType": "pg/json",
+                "request_hash": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "processing"
+                  },
+                  "nullable": false
+                },
+                "status_code": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "user_id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
                   "nullable": false
                 }
               },
               "foreignKeys": [],
-              "indexes": [],
+              "indexes": [
+                {
+                  "columns": [
+                    "user_id",
+                    "key_value"
+                  ],
+                  "name": "idx_user_key_e12c6aaa",
+                  "prefix": "idx_user_key",
+                  "type": "btree",
+                  "unique": true
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
                 ]
               },
-              "uniques": [
-                {
-                  "columns": [
-                    "key_value"
-                  ]
-                }
-              ]
+              "uniques": []
             },
             "seats": {
               "columns": {
@@ -605,12 +712,23 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "c3882ad1b32cc3e4677e953c8c10b3b27e064dc5080db99f1da8d743db1112fc"
+    "storageHash": "6f03cce422da79816919bc956fbd3105e6e30e6b4203b831c0183f2cf25c43bf"
   },
   "execution": {
-    "executionHash": "be7a7e0262753166b6cfcd3dea2d01cd4fb80332e2dac996cf053ec819bc20c8",
+    "executionHash": "44c015800cb0966317b503eadbb5fc1ec5ef3f74358396e2382cf67fd0fece5d",
     "mutations": {
       "defaults": [
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "idempotency_keys",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
         {
           "onCreate": {
             "id": "uuidv4",

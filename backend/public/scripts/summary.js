@@ -117,6 +117,12 @@ document.addEventListener("DOMContentLoaded", async _ => {
             await setUpBookingConfirmation()
             await cancelReservation()
         }
+        else {
+            bookingSummary.innerHTML = '<h2 style="color: black">Keine Buchung unter dieser ID gefunden. Weiterleitung zur Startseite...</h2>';
+            setTimeout(() => {
+                window.location.href = '/';
+            }, 3000);
+        }
     }
 
     loadSelectedSeat()

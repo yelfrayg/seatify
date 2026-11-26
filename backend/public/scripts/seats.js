@@ -21,6 +21,9 @@ function getFlightIdFromUrl() {
     return pathSegments[flightIdIndex];
 }
 
+let currentSelectedSeat = null;
+let activeIdempotencyKey = null;
+
 document.addEventListener("DOMContentLoaded", async () => {
     const flightId = getFlightIdFromUrl();
     const seatsData = await fetchSeats(flightId);
@@ -41,8 +44,14 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
         return a.seatNumber.localeCompare(b.seatNumber);
     });
+
     console.table(seatsData);
-    console.log('Table for flight: ', seatsData[0].flight);
+    if (seatsData.length > 0) {
+        console.log('Table for flight: ', seatsData[0].flight);
+    }
+
+    const selectSeatButton = document.getElementById('select-seat');
+
     seatsData.forEach((seat) => {
         const seatElement = document.createElement('div');
         seatElement.classList.add('seat');
@@ -64,70 +73,22 @@ document.addEventListener("DOMContentLoaded", async () => {
             seatElement.style.pointerEvents = 'none';
         }
 
-        seatElement.addEventListener('click', async () => {
-            document.getElementById('selected-seat').innerHTML = `<span class="selected-seat-element">${seat.seatNumber}</span>`;
-            // Erst alle anderen Sitze die selected haben entfernen:
-            const allSelectedSeats = document.querySelectorAll('.seat.selected');
-            allSelectedSeats.forEach(s => s.classList.remove('selected'));
-            seatElement.classList.add("selected")
-            console.log('Füge selected hinzu')
-            document.getElementById('select-seat').disabled = false;
-            const summaryButton = document.getElementById('select-seat');
+        seatElement.addEventListener('click', () => {
+            document.getElementById('selected-seat').innerHTML =
+                `<span class="selected-seat-element">${seat.seatNumber}</span>`;
 
-            summaryButton.addEventListener('click', async () => {
-                // if (summaryButton.disabled) {
-                //     return;
-                // }
-                // summaryButton.disabled = true;
-                summaryButton.innerHTML = `Reserving...`;
-                const idempotencyKey = crypto.randomUUID();
+            document.querySelectorAll('.seat.selected').forEach((s) => {
+                s.classList.remove('selected');
+            });
+            seatElement.classList.add('selected');
 
-                console.log(`Reserving seat ${seat.seatNumber} for flight ${flightId}`);
-                console.log(`Seat status: ${seatElement.getAttribute('data-seat-status')}`);
+            // Wichtig: Ausgewählten Sitz speichern und neuen Key für diesen Sitz erzeugen
+            currentSelectedSeat = seat;
+            activeIdempotencyKey = crypto.randomUUID();
 
-                console.log(`Seat ${seat.seatNumber} is free, proceeding with reservation.`);
-                const response = await fetch(`/api/seats/reserve/${flightId}/${seat.seatNumber}`, {
-                    method: 'PUT',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Idempotency-Key': idempotencyKey,
-                        'User-Id': localStorage.getItem('userId') || '',
-                        'Authorization': `Bearer ${localStorage.getItem('jwtToken') || ''}`,
-                    },
-                })
-                const data = await response.json();
-                console.log(data);
-                if (data.success) {
-                    setTimeout(() => {
-                        summaryButton.innerHTML = `Seat ${seat.seatNumber} reserved!`;
-                        seat.disabled = true;
-                        seatElement.classList.remove('free');
-                        seatElement.classList.add('reserved');
-                    }, 2000);
-                    summaryButton.innerHTML = `Go to summary!`;
-                    sessionStorage.setItem('selectedSeat', seat.seatNumber);
-                    sessionStorage.setItem('selectedFlightId', flightId);
-                    window.location.href = `/summary/${flightId}/${seat.id}`;
-                    return
-                } else {
-                    warningsList.innerHTML = '';
-                    const warningMessage = document.createElement('li');
-                    warningMessage.classList.add('warning-message');
-                    warningMessage.textContent = data.error.error || 'Failed to reserve seat. Please try again.';
-                    warningsList.appendChild(warningMessage);
-                    requestAnimationFrame(() => {
-                        warningMessage.classList.add('show');
-                    });
-                    setTimeout(() => {
-                        warningMessage.classList.remove('show');
-                    }, 5000);
-
-                    summaryButton.disabled = false;
-                    summaryButton.innerHTML = 'Reserve seat';
-                }
-
-            })
-        })
+            selectSeatButton.disabled = false;
+            selectSeatButton.innerHTML = 'Reserve seat';
+        });
 
         const seatLetter = seat.seatNumber.replace(/^\d+/, '');
         if (seatLetter === 'D') {
@@ -137,5 +98,70 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
 
         seatsContainer.appendChild(seatElement);
-    })
-})
+    });
+
+    setupSummaryButton(flightId, warningsList);
+});
+
+function setupSummaryButton(flightId, warningsList) {
+    const summaryButton = document.getElementById('select-seat');
+    if (!summaryButton) return;
+
+    summaryButton.addEventListener('click', async () => {
+        if (!currentSelectedSeat) return;
+
+        if (!activeIdempotencyKey) {
+            activeIdempotencyKey = crypto.randomUUID();
+        }
+
+        summaryButton.innerHTML = 'Reserving...';
+
+        const response = await fetch(
+            `/api/seats/reserve/${flightId}/${currentSelectedSeat.seatNumber}`,
+            {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Idempotency-Key': activeIdempotencyKey,
+                    'User-Id': localStorage.getItem('userId') || '',
+                    'Authorization': `Bearer ${localStorage.getItem('jwtToken') || ''}`,
+                },
+                body: JSON.stringify({
+                    currentVersion: currentSelectedSeat.version,
+                }),
+            }
+        );
+
+        const data = await response.json();
+        console.log(response.status, data);
+
+        if (data.success) {
+            activeIdempotencyKey = null;
+            sessionStorage.setItem('selectedSeat', currentSelectedSeat.seatNumber);
+            sessionStorage.setItem('selectedFlightId', flightId);
+            window.location.href = `/summary/${flightId}/${currentSelectedSeat.id}`;
+            return;
+        }
+
+        if (response.status === 409 && warningsList) {
+            warningsList.innerHTML = `<li class="warning-message show">${data.error || 'Request is still being processed...'}</li>`;
+            summaryButton.innerHTML = 'Processing...';
+            return;
+        }
+
+        activeIdempotencyKey = null;
+        if (warningsList) {
+            warningsList.innerHTML = '';
+            const warningMessage = document.createElement('li');
+            warningMessage.classList.add('warning-message');
+            warningMessage.textContent =
+                data.error?.error || data.error || 'Failed to reserve seat. Please try again.';
+            warningsList.appendChild(warningMessage);
+            requestAnimationFrame(() => warningMessage.classList.add('show'));
+            setTimeout(() => warningMessage.classList.remove('show'), 5000);
+        }
+
+        summaryButton.disabled = false;
+        summaryButton.innerHTML = 'Reserve seat';
+    });
+}

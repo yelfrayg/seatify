@@ -1,5 +1,5 @@
 import dotenv from "dotenv";
-import { ServiceResponse, SeatStatus } from "../../types";
+import { ServiceResponse, SeatStatus, IdempotencyKeyStatus } from "../../types";
 import { v4 as uuidv4 } from "uuid";
 import { db } from "../prisma/db";
 
@@ -47,71 +47,215 @@ export async function reserveSeatService(
     flightId: string,
     seatNumber: string,
     currentVersion: number,
+    idempotencyKey: string, // The idempotency key provided by the client
+    requestHash: string // The hash of the request body to ensure the same request is being retried. Consists of method, path, and body.
 ): Promise<ServiceResponse<any>> {
-    try {
-        console.log(`Reserving seat ${seatNumber} for flight ${flightId} by user ${userId} with current version ${currentVersion}`);
+    // Merkt sich, ob schon ein PROCESSING-Eintrag angelegt wurde,
+    // damit wir ihn bei einem Fehler sauber auf FAILED setzen können.
+    let createdKeyId: string | undefined;
 
-        const existingSeat = await db.orm.public.Seat.where({
-            flightId: flightId,
-            seatNumber: seatNumber,
+    try {
+        // 1. Prüfen, ob für diesen Benutzer + Key schon ein Eintrag existiert
+        const existingIdempotentKey = await db.orm.public.IdempotentKey.where({
+            user_id: userId,
+            key_value: idempotencyKey,
         }).first();
 
-        if (!existingSeat) {
+        if (existingIdempotentKey) {
+            const now = new Date();
+            const isExpired =
+                existingIdempotentKey.expires_at &&
+                new Date(existingIdempotentKey.expires_at).getTime() <= now.getTime();
+
+            // Nur nicht-abgelaufene Keys prüfen
+            if (!isExpired) {
+                // Derselbe Key darf nicht für einen anderen Request verwendet werden
+                if (existingIdempotentKey.request_hash !== requestHash) {
+                    return {
+                        success: false,
+                        statusCode: 422, // Unprocessable Entity
+                        error: "Idempotency key already used with a different request",
+                    };
+                }
+
+                // Request läuft gerade noch
+                if (existingIdempotentKey.status === "PROCESSING") {
+                    return {
+                        success: false,
+                        statusCode: 409, // Conflict
+                        error: "Request is still being processed",
+                    };
+                }
+
+                // Request wurde bereits erfolgreich abgeschlossen -> Ergebnis zurückgeben
+                if (existingIdempotentKey.status === "COMPLETED") {
+                    const seat = await db.orm.public.Seat.where({
+                        flightId: flightId,
+                        seatNumber: seatNumber,
+                    }).first();
+
+                    return {
+                        success: true,
+                        statusCode: existingIdempotentKey.status_code ?? 200,
+                        data: seat ?? existingIdempotentKey,
+                    };
+                }
+            }
+        }
+
+        // 2. Neuen Eintrag mit Status PROCESSING anlegen (24 Stunden gültig)
+        const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
+
+        const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+        try {
+            const createIK_entry = await db.orm.public.IdempotentKey.create({
+                user_id: userId,
+                key_value: idempotencyKey,
+                request_hash: requestHash,
+                status: "PROCESSING" as IdempotencyKeyStatus,
+                status_code: null,
+                expires_at: expiresAt,
+            });
+            createdKeyId = createIK_entry?.id;
+        } catch (err) {
+            // Falls zwei Requests gleichzeitig denselben Key anlegen wollen
             return {
                 success: false,
-                error: "Seat not found",
+                statusCode: 409, // Conflict
+                error: "Concurrent request with the same Idempotency-Key detected.",
             };
         }
 
-        const now = new Date();
-        // A reservation can be resumed by its owner without trying to reserve it again.
-        if (
-            (existingSeat.status === ("RESERVED" as SeatStatus) &&
-            existingSeat.userId === userId)
-        ) {
+        console.log(
+            `Reserving seat ${seatNumber} for flight ${flightId} by user ${userId} with current version ${currentVersion}`
+        );
+
+        await delay(3000); // Simulate a delay for testing (e.g., a payment processing delay or other async operation)
+
+        // 3. Sitzprüfung und Reservierung innerhalb einer Transaktion
+        const txResult = await db.transaction(async (tx: any) => {
+            const existingSeat = await tx.orm.public.Seat.where({
+                flightId: flightId,
+                seatNumber: seatNumber,
+            }).first();
+
+            if (!existingSeat) {
+                return {
+                    success: false,
+                    statusCode: 404,
+                    error: "Seat not found",
+                };
+            }
+
+            const now = new Date();
+
+            // Prüfen, ob der Sitz bereits durch denselben User reserviert ist
+            if (
+                existingSeat.status === ("RESERVED" as SeatStatus) &&
+                existingSeat.userId === userId
+            ) {
+                return {
+                    success: true,
+                    statusCode: 200,
+                    data: existingSeat,
+                };
+            }
+
+            // Prüfen, ob ein anderer User den Sitz aktuell (innerhalb der letzten 10 Min.) reserviert hat
+            if (
+                existingSeat.status === ("RESERVED" as SeatStatus) &&
+                existingSeat.userId !== userId &&
+                existingSeat.reservedAt &&
+                now.getTime() - new Date(existingSeat.reservedAt).getTime() < 1000 * 60 * 10
+            ) {
+                return {
+                    success: false,
+                    statusCode: 409,
+                    error: `Seat ${seatNumber} is already reserved by another user.`,
+                };
+            }
+
+            // Sitz nur aktualisieren, wenn er frei ist und die Version übereinstimmt
+            const updatedSeat = await tx.orm.public.Seat.where({
+                id: existingSeat.id,
+                flightId: flightId,
+                seatNumber: seatNumber,
+                status: "FREE" as SeatStatus,
+                version: currentVersion,
+            }).update({
+                status: "RESERVED" as SeatStatus,
+                userId: userId,
+                version: currentVersion + 1,
+                reservedAt: now,
+            });
+
+            if (!updatedSeat || updatedSeat.version !== currentVersion + 1) {
+                return {
+                    success: false,
+                    statusCode: 409,
+                    error: `Seat ${seatNumber} has already been reserved by another user.`,
+                };
+            }
+
             return {
                 success: true,
-                data: existingSeat,
+                statusCode: 200,
+                data: updatedSeat,
             };
-        }
-        else if (
-            existingSeat.status === ("RESERVED" as SeatStatus) &&
-            existingSeat.reservedAt &&
-            (now.getTime() - existingSeat.reservedAt.getTime()) < 1000 * 60 * 10 // 10 minutes
-        ) {
-            return {
-                success: false,
-                error: `Seat ${seatNumber} is already reserved by another user.`,
-            };
-        }
-
-        const seat = await db.orm.public.Seat.where({
-            id: existingSeat.id,
-            flightId: flightId,
-            seatNumber: seatNumber,
-            userId: null, // Nur freie Sitze können reserviert werden. Die Reservierung kann nur fortgesetzt werden, wenn der Sitz null ist , oder der Benutzer, der reserviert, bereits der Besitzer des Sitzes ist.
-            status: "FREE" as SeatStatus,
-            version: currentVersion, // Überprüfen der Version
-        }).update({
-            status: "RESERVED" as SeatStatus,
-            userId: userId,
-            version: currentVersion + 1,
-            reservedAt: new Date(),
         });
 
-        if (!seat || seat.version !== currentVersion + 1) {
+        // 4. Wenn die Reservierung fehlgeschlagen ist, Key direkt auf FAILED setzen
+        if (!txResult.success) {
+            const keyFilter = createdKeyId
+                ? { id: createdKeyId }
+                : { user_id: userId, key_value: idempotencyKey };
+
+            await db.orm.public.IdempotentKey.where(keyFilter).update({
+                status: "FAILED" as IdempotencyKeyStatus,
+                status_code: txResult.statusCode,
+            });
+
             return {
                 success: false,
-                error: `Seat ${seatNumber} has already been reserved by another user.`,
+                statusCode: txResult.statusCode,
+                error: txResult.error,
             };
         }
+
+        // 5. Bei Erfolg Key auf COMPLETED setzen
+        const keyFilter = createdKeyId
+            ? { id: createdKeyId }
+            : { user_id: userId, key_value: idempotencyKey };
+
+        await db.orm.public.IdempotentKey.where(keyFilter).update({
+            status: "COMPLETED" as IdempotencyKeyStatus,
+            status_code: txResult.statusCode,
+        });
+
         return {
             success: true,
-            data: seat,
+            statusCode: txResult.statusCode,
+            data: txResult.data,
         };
     } catch (error) {
+        console.error("Error in reserveSeatService:", error);
+
+        // Falls ein unerwarteter Fehler auftritt und schon ein Key angelegt wurde: auf FAILED setzen
+        if (createdKeyId) {
+            try {
+                await db.orm.public.IdempotentKey.where({ id: createdKeyId }).update({
+                    status: "FAILED" as IdempotencyKeyStatus,
+                    status_code: 500,
+                });
+            } catch (cleanupError) {
+                console.error("Failed to mark idempotency key as FAILED:", cleanupError);
+            }
+        }
+
         return {
             success: false,
+            statusCode: 500,
             error: "Error updating seat status",
         };
     }
