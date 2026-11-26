@@ -55,83 +55,13 @@ export async function reserveSeatService(
     let createdKeyId: string | undefined;
 
     try {
-        // 1. Prüfen, ob für diesen Benutzer + Key schon ein Eintrag existiert
-        const existingIdempotentKey = await db.orm.public.IdempotentKey.where({
-            user_id: userId,
-            key_value: idempotencyKey,
-        }).first();
-
-        if (existingIdempotentKey) {
-            const now = new Date();
-            const isExpired =
-                existingIdempotentKey.expires_at &&
-                new Date(existingIdempotentKey.expires_at).getTime() <= now.getTime();
-
-            // Nur nicht-abgelaufene Keys prüfen
-            if (!isExpired) {
-                // Derselbe Key darf nicht für einen anderen Request verwendet werden
-                if (existingIdempotentKey.request_hash !== requestHash) {
-                    return {
-                        success: false,
-                        statusCode: 422, // Unprocessable Entity
-                        error: "Idempotency key already used with a different request",
-                    };
-                }
-
-                // Request läuft gerade noch
-                if (existingIdempotentKey.status === "PROCESSING") {
-                    return {
-                        success: false,
-                        statusCode: 409, // Conflict
-                        error: "Request is still being processed",
-                    };
-                }
-
-                // Request wurde bereits erfolgreich abgeschlossen -> Ergebnis zurückgeben
-                if (existingIdempotentKey.status === "COMPLETED") {
-                    const seat = await db.orm.public.Seat.where({
-                        flightId: flightId,
-                        seatNumber: seatNumber,
-                    }).first();
-
-                    return {
-                        success: true,
-                        statusCode: existingIdempotentKey.status_code ?? 200,
-                        data: seat ?? existingIdempotentKey,
-                    };
-                }
-            }
-        }
-
-        // 2. Neuen Eintrag mit Status PROCESSING anlegen (24 Stunden gültig)
-        const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
-
         const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
-        try {
-            const createIK_entry = await db.orm.public.IdempotentKey.create({
-                user_id: userId,
-                key_value: idempotencyKey,
-                request_hash: requestHash,
-                status: "PROCESSING" as IdempotencyKeyStatus,
-                status_code: null,
-                expires_at: expiresAt,
-            });
-            createdKeyId = createIK_entry?.id;
-        } catch (err) {
-            // Falls zwei Requests gleichzeitig denselben Key anlegen wollen
-            return {
-                success: false,
-                statusCode: 409, // Conflict
-                error: "Concurrent request with the same Idempotency-Key detected.",
-            };
-        }
 
         console.log(
             `Reserving seat ${seatNumber} for flight ${flightId} by user ${userId} with current version ${currentVersion}`
         );
 
-        await delay(3000); // Simulate a delay for testing (e.g., a payment processing delay or other async operation)
+        await delay(7000); // Simulate a delay for testing (e.g., a payment processing delay or other async operation)
 
         // 3. Sitzprüfung und Reservierung innerhalb einer Transaktion
         const txResult = await db.transaction(async (tx: any) => {
@@ -241,18 +171,6 @@ export async function reserveSeatService(
     } catch (error) {
         console.error("Error in reserveSeatService:", error);
 
-        // Falls ein unerwarteter Fehler auftritt und schon ein Key angelegt wurde: auf FAILED setzen
-        if (createdKeyId) {
-            try {
-                await db.orm.public.IdempotentKey.where({ id: createdKeyId }).update({
-                    status: "FAILED" as IdempotencyKeyStatus,
-                    status_code: 500,
-                });
-            } catch (cleanupError) {
-                console.error("Failed to mark idempotency key as FAILED:", cleanupError);
-            }
-        }
-
         return {
             success: false,
             statusCode: 500,
@@ -354,6 +272,9 @@ export async function bookSeatService(
         }
 
         console.log(`Booking seat ${existingSeat.seatNumber} for flight ${flightId}, with userId: ${userId}, current status: ${existingSeat.status}, current version: ${existingSeat.version}`);
+        const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+        await delay(7000); // Simulate a delay for testing (e.g., a payment processing delay or other async operation)
+
         const seat = await db.orm.public.Seat.where({
             id: existingSeat.id,
             userId: userId,
@@ -388,6 +309,8 @@ export async function cancelReservationService(
     seatIdentifier: string
 ): Promise<ServiceResponse<any>> {
     try {
+        const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+        await delay(5000); // Simulate a delay for testing (e.g., a payment processing delay or other async operation)
         const cancelledSeat = await db.orm.public.Seat.where({
             flightId: flightId,
             userId: userId,

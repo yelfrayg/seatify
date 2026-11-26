@@ -28,9 +28,6 @@ export function getTimeDifference(start, end) {
 
 document.addEventListener("DOMContentLoaded", async _ => {
 
-
-
-
     async function loadSelectedSeat() {
         if (!selectedFlightId || !selectedSeatId) {
             return;
@@ -96,11 +93,11 @@ document.addEventListener("DOMContentLoaded", async _ => {
                             <strong>120,15 €<span id="seat-price"></span></strong>
                         </div>
                         <div class="summary-actions">
-                            ${seat.status == 'TAKEN' ? 
-                                `<button id="cancel-reservation">Cancel Booking</button>` : 
-                                `<button id="cancel-reservation">Cancel Reservation</button>
+                            ${seat.status == 'TAKEN' ?
+                    `<button id="cancel-reservation">Cancel Booking</button>` :
+                    `<button id="cancel-reservation">Cancel Reservation</button>
                                 <button id="confirm-booking">Confirm Booking</button>`
-                            }
+                }
                         </div>
                     </div>
             `;
@@ -128,79 +125,104 @@ document.addEventListener("DOMContentLoaded", async _ => {
     loadSelectedSeat()
 
     async function setUpBookingConfirmation() {
-        if (selectedFlightId && selectedSeatId) {
-            const bookingBtn = document.getElementById('confirm-booking');
-            const cancelBtn = document.getElementById('cancel-reservation');
+        if (!selectedFlightId || !selectedSeatId) return;
 
-            if (!bookingBtn) {
-                console.error('Confirm booking button could not be found.');
+        const bookingBtn = document.getElementById('confirm-booking');
+        const cancelBtn = document.getElementById('cancel-reservation');
+
+        if (!bookingBtn) {
+            console.error('Confirm booking button could not be found.');
+            return;
+        }
+
+        // Eigener Key nur für den Buchungsvorgang dieses Sitzes
+        let bookingIdempotencyKey = crypto.randomUUID();
+
+        bookingBtn.addEventListener('click', async () => {
+            bookingBtn.textContent = 'Booking...';
+            console.log(`Booking seat ID ${selectedSeatId} for flight ${selectedFlightId}`);
+
+            const response = await fetch(`/api/seats/book/${selectedFlightId}/${selectedSeatId}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Idempotency-Key': bookingIdempotencyKey,
+                    'User-Id': localStorage.getItem('userId') || '',
+                    'Authorization': `Bearer ${localStorage.getItem('jwtToken') || ''}`,
+                },
+            });
+            const data = await response.json();
+            console.log(response.status, data);
+
+            if (data.success) {
+                // Vorgang abgeschlossen -> Key verwerfen
+                bookingIdempotencyKey = crypto.randomUUID();
+
+                if (cancelBtn) cancelBtn.style.display = 'none';
+                bookingBtn.innerHTML = 'Booking confirmed!';
+                bookingBtn.style.backgroundColor = 'green';
+                const ticketInfo = document.getElementById('ticket-info');
+                if (ticketInfo) ticketInfo.classList.add('show');
                 return;
             }
 
-            bookingBtn.addEventListener('click', async () => {
-                bookingBtn.textContent = 'Booking...';
-                console.log(`Booking seat ID ${selectedSeatId} for flight ${selectedFlightId}`);
+            // Bei 409 ("still being processed") denselben Key behalten, sonst für neuen Versuch erneuern
+            if (response.status !== 409) {
+                bookingIdempotencyKey = crypto.randomUUID();
+            }
 
-                const response = await fetch(`/api/seats/book/${selectedFlightId}/${selectedSeatId}`, {
-                    method: 'PUT',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Idempotency-Key': localStorage.getItem('idempotencyKey') || '',
-                        'User-Id': localStorage.getItem('userId') || '',
-                        'Authorization': `Bearer ${localStorage.getItem('jwtToken') || ''}`,
-                    },
-                });
-                const data = await response.json();
-                console.log(data);
-                if (data.success) {
-                    setTimeout(() => {
-                        cancelBtn.style.display = 'none';
-                        bookingBtn.innerHTML = `Booking confirmed!`;
-                        bookingBtn.style.backgroundColor = 'green';
-                        const ticketInfo = document.getElementById('ticket-info');
-                        ticketInfo.classList.add('show');
-                    }, 2000);
-                }
-            })
-        }
+            bookingBtn.textContent = 'Confirm Booking';
+        });
     }
 
     async function cancelReservation() {
-        if (selectedFlightId && selectedSeatId) {
-            const cancelBtn = document.getElementById('cancel-reservation');
-            const bookingButton = document.getElementById('confirm-booking');
-            if (!cancelBtn) {
-                console.error('Cancel reservation button could not be found.');
+        if (!selectedFlightId || !selectedSeatId) return;
+
+        const cancelBtn = document.getElementById('cancel-reservation');
+        const bookingButton = document.getElementById('confirm-booking');
+
+        if (!cancelBtn) {
+            console.error('Cancel reservation button could not be found.');
+            return;
+        }
+
+        // Eigener Key nur für den Stornierungsvorgang dieses Sitzes
+        let cancelIdempotencyKey = crypto.randomUUID();
+
+        cancelBtn.addEventListener('click', async () => {
+            cancelBtn.textContent = 'Canceling...';
+            console.log(`Canceling reservation for seat ID ${selectedSeatId} and flight ${selectedFlightId}`);
+
+            const response = await fetch(`/api/seats/cancel/${selectedFlightId}/${selectedSeatId}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Idempotency-Key': cancelIdempotencyKey,
+                    'User-Id': localStorage.getItem('userId') || '',
+                    'Authorization': `Bearer ${localStorage.getItem('jwtToken') || ''}`,
+                },
+            });
+            const data = await response.json();
+            console.log(response.status, data);
+
+            if (data.success) {
+                cancelIdempotencyKey = crypto.randomUUID();
+
+                cancelBtn.innerHTML = 'Reservation canceled!';
+                cancelBtn.style.backgroundColor = 'red';
+                if (bookingButton) bookingButton.style.display = 'none';
+
+                setTimeout(() => {
+                    window.location.href = '/bookings';
+                }, 4000);
                 return;
             }
-            cancelBtn.addEventListener('click', async () => {
-                cancelBtn.textContent = 'Canceling...';
-                console.log(`Canceling reservation for seat ID ${selectedSeatId} and flight ${selectedFlightId}`);
 
-                const response = await fetch(`/api/seats/cancel/${selectedFlightId}/${selectedSeatId}`, {
-                    method: 'PUT',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Idempotency-Key': localStorage.getItem('idempotencyKey') || '',
-                        'User-Id': localStorage.getItem('userId') || '',
-                        'Authorization': `Bearer ${localStorage.getItem('jwtToken') || ''}`,
-                    },
-                });
-                const data = await response.json();
-                console.log(data);
-                if (data.success) {
-                    setTimeout(() => {
-                        cancelBtn.innerHTML = `Reservation canceled!`;
-                        cancelBtn.style.backgroundColor = 'red';
-                        bookingButton.style.display = 'none';
-                    }, 2000);
-                    return setTimeout(() => {
-                        window.location.href = '/bookings';
-                    }, 4000);
-                }
-            });
-        }
+            if (response.status !== 409) {
+                cancelIdempotencyKey = crypto.randomUUID();
+            }
+
+            cancelBtn.textContent = seatStatus === 'TAKEN' ? 'Cancel Booking' : 'Cancel Reservation';
+        });
     }
-
-
 })
