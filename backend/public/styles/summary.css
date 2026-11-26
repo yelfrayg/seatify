@@ -181,7 +181,15 @@ main {
     display: flex;
     gap: 1rem;
 
+    #cancel-reservation,
+    #confirm-booking {
+        min-width: 10vw;
+    }
+
     #cancel-reservation {
+        display: flex;
+        justify-content: center;
+        align-items: center;
         background: #fff;
         border: 1px solid #000;
         color: #000;

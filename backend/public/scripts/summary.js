@@ -190,7 +190,7 @@ document.addEventListener("DOMContentLoaded", async _ => {
         let cancelIdempotencyKey = crypto.randomUUID();
 
         cancelBtn.addEventListener('click', async () => {
-            cancelBtn.textContent = 'Canceling...';
+            cancelBtn.innerHTML = '<div class="loader"></div>';
             console.log(`Canceling reservation for seat ID ${selectedSeatId} and flight ${selectedFlightId}`);
 
             const response = await fetch(`/api/seats/cancel/${selectedFlightId}/${selectedSeatId}`, {
@@ -208,13 +208,14 @@ document.addEventListener("DOMContentLoaded", async _ => {
             if (data.success) {
                 cancelIdempotencyKey = crypto.randomUUID();
 
-                cancelBtn.innerHTML = 'Reservation canceled!';
+                cancelBtn.innerHTML = 'Reservation cancelled!';
                 cancelBtn.style.backgroundColor = 'red';
+                cancelBtn.style.color = 'white';
                 if (bookingButton) bookingButton.style.display = 'none';
 
                 setTimeout(() => {
                     window.location.href = `/flights/${selectedFlightId}/seats`;
-                }, 4000);
+                }, 3000);
                 return;
             }
 
