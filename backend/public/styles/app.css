@@ -13,7 +13,7 @@ body {
     min-height: 100vh;
     margin: 0;
     background: #fff;
-    color: #000;
+    color: black;
     font-family: Arial, Helvetica, sans-serif;
 }
 
@@ -23,7 +23,7 @@ footer {
     align-items: center;
     justify-content: space-between;
     padding: 1.25rem 6vw;
-    border-bottom: 1px solid #000;
+    border-bottom: 1px solid black;
 }
 
 header {
@@ -140,7 +140,7 @@ ul {
 }
 
 a {
-    color: #000;
+    color: black;
     text-decoration: none;
 }
 
@@ -208,7 +208,7 @@ h2 {
     gap: 1rem;
     align-items: end;
     padding: 1.5rem;
-    border: 2px solid #000;
+    border: 2px solid black;
 }
 
 label {
@@ -223,10 +223,10 @@ input,
 button {
     width: 100%;
     min-height: 2.75rem;
-    border: 1px solid #000;
+    border: 1px solid black;
     border-radius: 0;
     background: #fff;
-    color: #000;
+    color: black;
     font: inherit;
 }
 
@@ -236,7 +236,7 @@ input {
 
 button {
     padding: 0.65rem 1.25rem;
-    background: #000;
+    background: black;
     color: #fff;
     cursor: pointer;
     font-weight: 700;
@@ -245,11 +245,11 @@ button {
 button:hover,
 button:focus-visible {
     background: #fff;
-    color: #000;
+    color: black;
 }
 
 footer {
-    border-top: 1px solid #000;
+    border-top: 1px solid black;
     border-bottom: 0;
     font-size: 0.85rem;
 }

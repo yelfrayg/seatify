@@ -10,7 +10,7 @@ main {
 
 .info-wrapper h1 {
     margin: 0;
-    color: #000;
+    color: black;
     font-size: clamp(2rem, 4vw, 3.5rem);
     font-weight: 400;
     letter-spacing: -0.04em;
@@ -57,11 +57,11 @@ main {
     display: grid;
     min-height: 3rem;
     place-items: center;
-    border: 1px solid #000;
+    border: 1px solid black;
     border-top-left-radius: 1rem;
     border-top-right-radius: 1rem;
     background: #fff;
-    color: #000;
+    color: black;
     font-weight: 700;
 }
 
@@ -102,7 +102,6 @@ main {
     margin-top: 1rem;
     padding: 1rem;
     border: 1px solid #d5d5d5;
-    border-radius: 0.5rem;
     background: #f7f7f7;
 }
 
@@ -110,7 +109,7 @@ main {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    color: #000;
+    color: black;
     font-size: 0.9rem;
 }
 
@@ -120,6 +119,39 @@ main {
     border-width: 1px;
     cursor: default;
     pointer-events: none;
+}
+
+.summary {
+    gap: 1rem;
+    padding: 1rem;
+
+    h3 {
+        margin: 0;
+        color: black;
+        font-size: 1.5rem;
+        font-weight: 700;
+    }
+
+    #selected-seat {
+        display: inline-block;
+        margin-right: 0.5rem;
+        padding: 0.25rem 0.5rem;
+        background: #fff;
+        color: black;
+        font-size: 1rem;
+        transition: font-size 0.2s ease;
+        cursor: pointer;
+
+        .selected-seat-element {
+            display: inline-block;
+            padding: 0.5rem;
+            border: 1px solid black;
+            background: white;
+            font-size: 1.5rem;
+            font-weight: 500;
+            transition: font-size 0.2s ease;
+        }
+    }
 }
 
 .warnings-wrapper {

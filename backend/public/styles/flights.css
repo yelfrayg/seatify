@@ -10,7 +10,7 @@ main {
 
 .info-wrapper h1 {
     margin: 0;
-    color: #000;
+    color: black;
     font-size: clamp(2rem, 4vw, 3.5rem);
     font-weight: 400;
     letter-spacing: -0.04em;
@@ -34,7 +34,7 @@ main {
     display: grid;
     grid-template-columns: minmax(420px, 1.6fr) repeat(3, 1fr);
     min-height: 182px;
-    color: #000;
+    color: black;
     text-decoration: none;
 }
 
