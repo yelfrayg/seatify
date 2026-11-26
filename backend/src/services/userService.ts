@@ -41,7 +41,12 @@ export async function saveUser(
         return {
             success: true,
             data: {
-                user: user,
+                user: {
+                    userId: user.id,
+                    firstName: user.firstName,
+                    lastName: user.lastName,
+                    email: user.email,
+                },
                 token: jwtToken,
             },
             error: null,
@@ -81,7 +86,12 @@ export async function checkExistence(
         return {
             success: true,
             data: {
-                ...user,
+                user: {
+                    userId: user.id,
+                    firstName: user.firstName,
+                    lastName: user.lastName,
+                    email: user.email,
+                },
                 token: jwtToken,
             },
             error: null,

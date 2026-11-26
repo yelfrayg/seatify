@@ -213,7 +213,7 @@ document.addEventListener("DOMContentLoaded", async _ => {
                 if (bookingButton) bookingButton.style.display = 'none';
 
                 setTimeout(() => {
-                    window.location.href = '/bookings';
+                    window.location.href = `/flights/${selectedFlightId}/seats`;
                 }, 4000);
                 return;
             }

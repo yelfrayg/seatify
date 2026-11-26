@@ -35,18 +35,21 @@ async function handleRegister(event) {
         });
         const data = await response.json();
 
-        console.log(data);
+        // console.log(data);
 
         if (data.error) {
             alert("A user with this email already exists.");
         }
         else {
-            localStorage.setItem("userId", data.data.user.id);
+            console.log('Login data:', data);
+            localStorage.setItem("userId", data.data.user.userId);
             localStorage.setItem("jwtToken", data.data.token);
             localStorage.setItem("userName", data.data.user.firstName + " " + data.data.user.lastName);
             const userNameElement = document.getElementById("user-name");
             userNameElement.textContent = localStorage.getItem("userName");
-            switchToLogin();
+            document.getElementById("login").style.display = "none";
+            document.getElementById("register").style.display = "none";
+            document.getElementById("logout").style.display = "flex";
         }
 
     } catch (error) {
@@ -82,18 +85,16 @@ async function handleLogin(event) {
             alert("Invalid email or password.");
         }
         else {
-            setTimeout(() => {
-                loginButton.disabled = false;
-                loginButton.textContent = "Login";
-                localStorage.setItem("userId", data.id);
-                localStorage.setItem("jwtToken", data.token);
-                localStorage.setItem("userName", data.firstName + " " + data.lastName);
-                const userNameElement = document.getElementById("user-name");
-                userNameElement.textContent = localStorage.getItem("userName");
-                document.getElementById("login").style.display = "none";
-                document.getElementById("register").style.display = "none";
-                document.getElementById("logout").style.display = "flex";
-            }, 1000);
+            loginButton.disabled = false;
+            loginButton.textContent = "Login";
+            localStorage.setItem("userId", data.user.id);
+            localStorage.setItem("jwtToken", data.token);
+            localStorage.setItem("userName", data.user.firstName + " " + data.user.lastName);
+            const userNameElement = document.getElementById("user-name");
+            userNameElement.textContent = localStorage.getItem("userName");
+            document.getElementById("login").style.display = "none";
+            document.getElementById("register").style.display = "none";
+            document.getElementById("logout").style.display = "flex";
         }
 
     } catch (error) {

@@ -61,7 +61,7 @@ export async function reserveSeatService(
             `Reserving seat ${seatNumber} for flight ${flightId} by user ${userId} with current version ${currentVersion}`
         );
 
-        await delay(7000); // Simulate a delay for testing (e.g., a payment processing delay or other async operation)
+        await delay(3000); // Simulate a delay for testing (e.g., a payment processing delay or other async operation)
 
         // 3. Sitzprüfung und Reservierung innerhalb einer Transaktion
         const txResult = await db.transaction(async (tx: any) => {
@@ -273,7 +273,7 @@ export async function bookSeatService(
 
         console.log(`Booking seat ${existingSeat.seatNumber} for flight ${flightId}, with userId: ${userId}, current status: ${existingSeat.status}, current version: ${existingSeat.version}`);
         const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-        await delay(7000); // Simulate a delay for testing (e.g., a payment processing delay or other async operation)
+        await delay(5000); // Simulate a delay for testing (e.g., a payment processing delay or other async operation)
 
         const seat = await db.orm.public.Seat.where({
             id: existingSeat.id,
@@ -310,7 +310,7 @@ export async function cancelReservationService(
 ): Promise<ServiceResponse<any>> {
     try {
         const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-        await delay(5000); // Simulate a delay for testing (e.g., a payment processing delay or other async operation)
+        await delay(3000); // Simulate a delay for testing (e.g., a payment processing delay or other async operation)
         const cancelledSeat = await db.orm.public.Seat.where({
             flightId: flightId,
             userId: userId,
